@@ -1,17 +1,298 @@
----
-import { getCollection } from "astro:content";
-import ContentSection from "../components/layout/ContentSection.astro";
-import ArchiveLink from "../components/ArchiveLink.astro";
-// import GitHubContribute from "../components/GitHubContribute.astro";
-import PostList from "../components/PostList.astro";
-import { HOME, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
-import SiteLayout from "../layouts/SiteLayout.astro";
-import { withBase } from "../utils/withBase";
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kreston8 · 数据库工程师（预览 v2）</title>
+<meta name="color-scheme" content="light dark">
+<style is:global>
+*{box-sizing:border-box}
+:root{
+  --bg:#f6f7fb; --bg2:#eef0f7; --card:#ffffff; --ink:#0f1115; --ink2:#3c4048; --muted:#6b7280;
+  --line:#e5e7ef; --line2:#eceef6;
+  --a1:#5b5bf5; --a2:#12b5a5; --a3:#f0568a;
+  --glass:rgba(255,255,255,.72); --shadow:0 1px 2px rgba(16,18,25,.04),0 8px 24px -12px rgba(16,18,25,.18);
+  --radius:20px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#0a0b0f; --bg2:#0f1117; --card:#14161d; --ink:#f4f5f7; --ink2:#c9cdd6; --muted:#8d94a1;
+  --line:#22252e; --line2:#1b1e26; --glass:rgba(20,22,29,.72);
+  --a1:#8b8bff; --a2:#2dd4bf; --a3:#fb7185;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(0,0,0,.7);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);
+  font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;letter-spacing:-.005em;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
 
-const posts = (await getCollection("blog")).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, HOME.recentPostsLimit);
----
-<SiteLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <ContentSection class="site-intro"><img src={withBase(HOME.avatar.src)} alt={HOME.avatar.alt} width="72" height="72" loading="eager" fetchpriority="high"/><div><h1>{SITE_TITLE}</h1><span class="site-intro-summary">{HOME.description}</span><div class="site-intro-motto"><p></p><a href={withBase("/about/")}>关于本站 →</a></div></div></ContentSection>
-  <ContentSection class="stream-section"><header><h2>最近文章</h2><ArchiveLink /></header><PostList posts={posts} showReadingTime={true}/></ContentSection>
-  <!-- <ContentSection><GitHubContribute /></ContentSection> -->
-</SiteLayout>
+/* 背景光斑 */
+.blobs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.blobs::before,.blobs::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+.blobs::before{width:520px;height:520px;left:-120px;top:-180px;
+  background:radial-gradient(circle at 30% 30%,var(--a1),transparent 65%)}
+.blobs::after{width:460px;height:460px;right:-100px;top:60px;
+  background:radial-gradient(circle at 60% 40%,var(--a2),transparent 65%);opacity:.35}
+html[data-theme="dark"] .blobs::before{opacity:.28}
+html[data-theme="dark"] .blobs::after{opacity:.2}
+
+/* 悬浮玻璃导航 */
+.nav{position:sticky;top:14px;z-index:20;padding:0 24px}
+.navbar{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:14px;
+  background:var(--glass);border:1px solid var(--line);border-radius:999px;
+  padding:8px 10px 8px 18px;backdrop-filter:blur(16px) saturate(1.4);
+  box-shadow:var(--shadow)}
+.brand{font-weight:800;letter-spacing:-.03em;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand i{width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,var(--a1),var(--a2));display:inline-block}
+.links{display:flex;gap:2px;margin-left:auto;overflow:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{font-size:14px;color:var(--muted);padding:7px 13px;border-radius:999px;white-space:nowrap;
+  transition:color .18s ease,background .18s ease}
+.links a:hover{color:var(--ink);background:var(--bg2)}
+.links a.on{color:#fff;background:linear-gradient(135deg,var(--a1),#7c6bff)}
+.theme{border:1px solid var(--line);background:transparent;color:var(--muted);
+  width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;
+  display:grid;place-items:center;transition:.2s}
+.theme:hover{color:var(--ink);border-color:var(--a1)}
+
+main.wrap{position:relative;z-index:1;padding:104px 24px 40px}
+section[id]{scroll-margin-top:96px}
+
+/* Hero */
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 var(--mono);
+  letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--line);background:var(--card);padding:8px 12px;border-radius:999px}
+.eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--a2);box-shadow:0 0 0 4px rgba(18,181,165,.14)}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.08;letter-spacing:-.045em;font-weight:800;margin:36px 0 0}
+h1 span{background:linear-gradient(120deg,var(--a1),var(--a2) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font:15px/1.9 var(--mono);color:var(--ink2);margin:18px 0 0;max-width:56ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;
+  font-size:14.5px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
+.btn:hover{transform:translateY(-1px);border-color:var(--a1);box-shadow:var(--shadow)}
+.btn.p{background:linear-gradient(135deg,var(--a1),#7c6bff);color:#fff;border:0}
+.btn.p:hover{box-shadow:0 10px 24px -10px var(--a1)}
+
+/* 段落标题 */
+.sec{margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+.sec-h h2{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin:0;color:var(--muted)}
+.sec-h .n{font:13px var(--mono);color:var(--muted);opacity:.7}
+.sec-h .more{margin-left:auto;font-size:13.5px;color:var(--a1)}
+
+/* Bento 项目 */
+.bento{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:820px){.bento{grid-template-columns:repeat(2,1fr)}.bento .feat{grid-column:span 2}}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;transition:transform .22s ease,border-color .22s,box-shadow .22s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--a1) 45%,var(--line));box-shadow:var(--shadow)}
+.card.feat{padding:28px;overflow:hidden}
+.card.feat::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--a1) 22%,transparent),transparent 70%);pointer-events:none}
+.card h3{margin:0 0 8px;font-size:20px;letter-spacing:-.02em}
+.card.feat h3{font-size:26px}
+.card p{margin:0;color:var(--muted);font-size:14.5px;max-width:60ch}
+.metrics{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 0}
+.metrics div{min-width:64px}
+.metrics em{display:block;font:600 10.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-style:normal}
+.metrics b{font:700 19px/1.3 var(--mono);letter-spacing:-.01em;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.chip{font:600 11.5px/1 var(--mono);padding:6px 10px;border-radius:8px;
+  background:var(--bg2);color:var(--ink2);border:1px solid var(--line2)}
+.repo{margin-top:16px;font:12.5px var(--mono);color:var(--muted)}
+.repo a{color:var(--a1)}
+
+/* 技能 */
+.skills{display:grid;gap:12px}
+@media(min-width:760px){.skills{grid-template-columns:repeat(2,1fr)}}
+.skill{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+  transition:border-color .2s}
+.skill:hover{border-color:color-mix(in srgb,var(--a2) 50%,var(--line))}
+.skill .k{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.skill .k b{font-size:15.5px;letter-spacing:-.01em}
+.skill .k span{font:12px var(--mono);color:var(--muted)}
+.skill .chips{margin:0}
+.skill .chip{background:transparent}
+
+/* 列表块（工具/链接） */
+.grp{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 0 8px;margin-bottom:14px}
+.grp-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 22px 6px}
+.grp-h h3{margin:0;font-size:15.5px;letter-spacing:-.01em;flex:0 0 auto;white-space:nowrap}
+.grp-h .cnt{font:600 11px var(--mono);color:var(--muted);border:1px solid var(--line);
+  border-radius:999px;padding:2px 8px}
+.grp-h p{margin:2px 0 0;font-size:13px;color:var(--muted);flex-basis:100%}
+.row{display:flex;gap:16px;padding:12px 22px;border-top:1px solid var(--line2);
+  transition:background .15s;border-radius:0}
+.row:hover{background:var(--bg2)}
+.row .nm{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:8px;min-width:168px}
+.row .nm .dot{width:5px;height:5px;border-radius:50%;background:var(--a2);flex:0 0 auto}
+.row .ds{color:var(--muted);font-size:13.5px}
+.row .arrow{margin-left:auto;color:var(--muted);opacity:0;transition:.15s}
+.row:hover .arrow{opacity:1;color:var(--a1)}
+@media(max-width:640px){.row{flex-direction:column;gap:4px}.row .nm{min-width:0}}
+
+/* 文章 */
+.posts{display:grid;gap:10px}
+.post{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:16px 20px;transition:.2s}
+.post:hover{border-color:color-mix(in srgb,var(--a1) 45%,var(--line));transform:translateX(2px)}
+.post .t{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.post .tag{margin-left:auto;font:600 11px var(--mono);color:var(--a1);background:var(--bg2);
+  border:1px solid var(--line2);border-radius:999px;padding:4px 10px;flex:0 0 auto}
+
+/* 关于 */
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+.about p{margin:0 0 14px;color:var(--ink2);font-size:15.5px;max-width:70ch}
+.about .lead{font-size:22px;letter-spacing:-.02em;color:var(--ink);font-weight:700}
+.about .muted{color:var(--muted);font-size:14px}
+.mail{display:inline-flex;align-items:center;gap:10px;margin-top:8px;font:600 15px var(--mono);
+  padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);
+  cursor:pointer;transition:.2s}
+.mail:hover{border-color:var(--a1);color:var(--a1)}
+
+footer{margin-top:80px;padding:26px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+footer .dot{width:4px;height:4px;border-radius:50%;background:var(--muted);opacity:.5}
+
+.note{display:inline-flex;gap:10px;align-items:flex-start;margin-top:26px;font-size:13px;color:var(--muted);
+  background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;max-width:100%}
+
+/* 进场动画 */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+:focus-visible{outline:2px solid var(--a1);outline-offset:3px;border-radius:8px}
+
+/* 图标网格：工具 / 链接 */
+.grp{padding:6px 18px 18px}
+.grp-h{padding:16px 4px 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px}
+.tile{position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;
+  border:1px solid var(--line2);background:var(--bg2);
+  transition:transform .18s ease,border-color .18s,background .18s,box-shadow .18s}
+.tile:hover,.tile:focus-visible{transform:translateY(-2px);z-index:5;
+  border-color:color-mix(in srgb,var(--a1) 55%,var(--line));background:var(--card);
+  box-shadow:0 10px 22px -14px rgba(20,20,40,.45)}
+.ico{width:34px;height:34px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;color:#fff;
+  font:800 14px/1 var(--mono);letter-spacing:-.02em;
+  background:linear-gradient(135deg,hsl(var(--h) 78% 62%),hsl(calc(var(--h) + 40) 74% 50%))}
+.tile .tt{display:flex;flex-direction:column;min-width:0;gap:1px}
+.tile .nm{font-weight:600;font-size:13.5px;letter-spacing:-.01em;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .dm{font:11px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star-dot{position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--a2);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 22%,transparent)}
+.tip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,5px);
+  width:max-content;max-width:260px;padding:9px 11px;border-radius:11px;
+  background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.5;text-align:left;
+  opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;z-index:40;box-shadow:var(--shadow)}
+.tip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:6px solid transparent;border-top-color:var(--ink)}
+.tile:hover .tip,.tile:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}}
+</style>
+</head>
+<body>
+<div class="blobs"></div>
+
+<div class="nav"><div class="navbar">
+  <div class="brand"><i></i>Kreston8</div>
+  <nav class="links"><a href="#home" class="on">首页</a><a href="#projects">项目</a><a href="#toolbox">工具箱</a><a href="#links">链接</a><a href="#posts">文章</a><a href="#about">关于</a></nav>
+  <button class="theme" id="theme" aria-label="切换主题">☾</button>
+</div></div>
+
+<main class="wrap">
+  <section id="home">
+    <span class="eyebrow rv"><b></b>DATABASE ENGINEER</span>
+    <h1 class="rv">把<span>「能不能恢复」</span><br>当作运维的第一问</h1>
+    <p class="tagline rv">MySQL / Oracle / PostgreSQL　·　做过数据库交付、监控开发、压测优化；现在把方法论搬进可复现的实验环境：切换演练、PITR 恢复、迁移一致性校验，全部带数据和报告。</p>
+    <div class="cta rv">
+      <a class="btn p" href="#projects">看项目 →</a>
+      <a class="btn" href="#toolbox">工具箱</a>
+      <a class="btn" href="https://github.com/Kreston8" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </section>
+
+  <section class="sec" id="projects">
+    <div class="sec-h"><h2>项目</h2><span class="n">03</span><a class="more" href="https://github.com/Kreston8" target="_blank" rel="noopener">全部仓库 ↗</a></div>
+    <div class="bento"><article class="card feat rv"><h3>MySQL 主从高可用实验</h3><p>一主两从 GTID + 半同步，故障注入与手动切换演练，附切换检查清单与演练报告。</p><div class="metrics"><div><em>RTO</em><b>— s</b></div><div><em>报错窗口</em><b>— s</b></div><div><em>一致性</em><b>— 表</b></div></div><div class="chips"><span class="chip">MySQL 8.0</span><span class="chip">GTID</span><span class="chip">半同步</span><span class="chip">Docker</span></div><div class="repo"><a href="https://github.com/Kreston8/mysql-ha-lab" target="_blank" rel="noopener">github.com/Kreston8/mysql-ha-lab</a></div></article><article class="card rv"><h3>Oracle → MySQL 迁移校验</h3><p>ora2pg 结构迁移 + 类型映射 + 行数与分片校验和双向比对。</p><div class="metrics"><div><em>迁移表</em><b>— 张</b></div><div><em>改造点</em><b>— 条</b></div></div><div class="chips"><span class="chip">ora2pg</span><span class="chip">兼容性</span><span class="chip">校验和</span></div><div class="repo"><a href="https://github.com/Kreston8/oracle2mysql-migration-check" target="_blank" rel="noopener">github.com/Kreston8/oracle2mysql-migration-check</a></div></article><article class="card rv"><h3>压测与慢 SQL 治理</h3><p>sysbench 造基线 → 慢日志定位 → 索引与 SQL 改写 → 复测对比。</p><div class="metrics"><div><em>QPS</em><b>— → —</b></div><div><em>P95</em><b>— ms</b></div></div><div class="chips"><span class="chip">sysbench</span><span class="chip">EXPLAIN</span></div><div class="repo"><a href="https://github.com/Kreston8/mysql-bench-report" target="_blank" rel="noopener">github.com/Kreston8/mysql-bench-report</a></div></article></div>
+  </section>
+
+  <section class="sec" id="skills">
+    <div class="sec-h"><h2>技能</h2><span class="n">能力边界</span></div>
+    <div class="skills"><div class="skill rv"><div class="k"><b>MySQL</b><span>8.0 / 5.7</span></div><div class="chips"><span class="chip">主从复制</span><span class="chip">备份恢复</span><span class="chip">慢查询</span><span class="chip">参数调优</span></div></div><div class="skill rv"><div class="k"><b>Oracle</b><span>11g</span></div><div class="chips"><span class="chip">RMAN</span><span class="chip">DataGuard</span><span class="chip">AWR 基础</span></div></div><div class="skill rv"><div class="k"><b>PostgreSQL</b><span>14+</span></div><div class="chips"><span class="chip">流复制</span><span class="chip">PITR</span><span class="chip">MVCC</span></div></div><div class="skill rv"><div class="k"><b>自动化</b><span>Python · Shell</span></div><div class="chips"><span class="chip">Ansible</span><span class="chip">Prometheus</span><span class="chip">Grafana</span><span class="chip">CI/CD</span></div></div></div>
+  </section>
+
+  <section class="sec" id="toolbox">
+    <div class="sec-h"><h2>工具箱</h2><span class="n">59 个工具</span></div>
+    <div class="grp rv"><div class="grp-h"><h3>日常运维客户端</h3><span class="cnt">6</span><p>连库、看状态、改数据。选一个用熟，别在工具间跳。</p></div><div class="tiles"><a class="tile" href="https://dbeaver.io/" target="_blank" rel="noopener" title="免费跨库客户端，MySQL/Oracle/PG 通用，看执行计划和会话最顺手。" style="--h:305"><span class="ico">D</span><span class="tt"><span class="nm">DBeaver</span><span class="dm">dbeaver.io</span></span><span class="star-dot"></span><span class="tip">免费跨库客户端，MySQL/Oracle/PG 通用，看执行计划和会话最顺手。</span></a><a class="tile" href="https://dev.mysql.com/downloads/workbench/" target="_blank" rel="noopener" title="官方客户端，可视化执行计划与性能报告，适合讲优化时截图。" style="--h:321"><span class="ico">M</span><span class="tt"><span class="nm">MySQL Workbench</span><span class="dm">dev.mysql.com</span></span><span class="tip">官方客户端，可视化执行计划与性能报告，适合讲优化时截图。</span></a><a class="tile" href="https://www.navicat.com.cn/" target="_blank" rel="noopener" title="国内团队最常见，数据同步/结构对比功能省事（收费）。" style="--h:350"><span class="ico">N</span><span class="tt"><span class="nm">Navicat</span><span class="dm">navicat.com.cn</span></span><span class="tip">国内团队最常见，数据同步/结构对比功能省事（收费）。</span></a><a class="tile" href="https://github.com/dbcli/mycli" target="_blank" rel="noopener" title="命令行补全 + 语法高亮，SSH 上去排障比 mysql 舒服。" style="--h:182"><span class="ico">M</span><span class="tt"><span class="nm">mycli</span><span class="dm">github.com</span></span><span class="star-dot"></span><span class="tip">命令行补全 + 语法高亮，SSH 上去排障比 mysql 舒服。</span></a><a class="tile" href="https://github.com/dbcli/pgcli" target="_blank" rel="noopener" title="PostgreSQL 版 mycli，补全和分页体验好。" style="--h:167"><span class="ico">P</span><span class="tt"><span class="nm">pgcli</span><span class="dm">github.com</span></span><span class="tip">PostgreSQL 版 mycli，补全和分页体验好。</span></a><a class="tile" href="https://www.heidisql.com/" target="_blank" rel="noopener" title="Windows 上轻量免费，临时连一个库看看数据够用。" style="--h:3"><span class="ico">H</span><span class="tt"><span class="nm">HeidiSQL</span><span class="dm">heidisql.com</span></span><span class="tip">Windows 上轻量免费，临时连一个库看看数据够用。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>备份与恢复</h3><span class="cnt">6</span><p>备份的唯一评判标准是「能不能恢复」，不是「跑没跑完」。</p></div><div class="tiles"><a class="tile" href="https://www.percona.com/software/mysql-database/percona-xtrabackup" target="_blank" rel="noopener" title="MySQL 物理热备 + 增量 + PITR，生产备份基本盘。" style="--h:317"><span class="ico">P</span><span class="tt"><span class="nm">Percona XtraBackup</span><span class="dm">percona.com</span></span><span class="star-dot"></span><span class="tip">MySQL 物理热备 + 增量 + PITR，生产备份基本盘。</span></a><a class="tile" href="https://dev.mysql.com/doc/refman/8.0/en/mysqldump.html" target="_blank" rel="noopener" title="逻辑备份，跨版本可读、单表可捞；大库要注意锁与耗时。" style="--h:284"><span class="ico">M</span><span class="tt"><span class="nm">mysqldump</span><span class="dm">dev.mysql.com</span></span><span class="star-dot"></span><span class="tip">逻辑备份，跨版本可读、单表可捞；大库要注意锁与耗时。</span></a><a class="tile" href="https://pgbackrest.org/" target="_blank" rel="noopener" title="PostgreSQL 备份标准方案，全备/增量/时间点恢复都支持。" style="--h:278"><span class="ico">P</span><span class="tt"><span class="nm">pgBackRest</span><span class="dm">pgbackrest.org</span></span><span class="tip">PostgreSQL 备份标准方案，全备/增量/时间点恢复都支持。</span></a><a class="tile" href="https://docs.oracle.com/en/database/oracle/oracle-database/19/bradv/" target="_blank" rel="noopener" title="Oracle 官方备份恢复，块级增量 + 归档，OCP 必考。" style="--h:77"><span class="ico">R</span><span class="tt"><span class="nm">RMAN（Oracle）</span><span class="dm">docs.oracle.com</span></span><span class="tip">Oracle 官方备份恢复，块级增量 + 归档，OCP 必考。</span></a><a class="tile" href="https://github.com/danfengcao/binlog2sql" target="_blank" rel="noopener" title="从 binlog 反向生成回滚 SQL，误操作应急很好用。" style="--h:301"><span class="ico">B</span><span class="tt"><span class="nm">binlog2sql</span><span class="dm">github.com</span></span><span class="tip">从 binlog 反向生成回滚 SQL，误操作应急很好用。</span></a><a class="tile" href="https://github.com/liuhr/my2sql" target="_blank" rel="noopener" title="binlog 解析工具，回滚/闪回/统计，中文文档友好。" style="--h:256"><span class="ico">M</span><span class="tt"><span class="nm">my2sql</span><span class="dm">github.com</span></span><span class="tip">binlog 解析工具，回滚/闪回/统计，中文文档友好。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>性能与压测</h3><span class="cnt">6</span><p>先有基线，再谈优化。没有数字的优化结论等于没做。</p></div><div class="tiles"><a class="tile" href="https://github.com/akopytov/sysbench" target="_blank" rel="noopener" title="oltp_read_write / oltp_point_select 造压测基线，DBA 标配。" style="--h:143"><span class="ico">S</span><span class="tt"><span class="nm">sysbench</span><span class="dm">github.com</span></span><span class="star-dot"></span><span class="tip">oltp_read_write / oltp_point_select 造压测基线，DBA 标配。</span></a><a class="tile" href="https://www.percona.com/software/database-tools/percona-toolkit" target="_blank" rel="noopener" title="pt-query-digest 分析慢日志、pt-table-checksum 校验一致性、pt-archiver 归档。" style="--h:46"><span class="ico">P</span><span class="tt"><span class="nm">Percona Toolkit</span><span class="dm">percona.com</span></span><span class="star-dot"></span><span class="tip">pt-query-digest 分析慢日志、pt-table-checksum 校验一致性、pt-archiver 归档。</span></a><a class="tile" href="https://dev.mysql.com/doc/refman/8.0/en/mysqlslap.html" target="_blank" rel="noopener" title="官方自带压测，临时验证一条 SQL 的并发表现够用。" style="--h:278"><span class="ico">M</span><span class="tt"><span class="nm">mysqlslap</span><span class="dm">dev.mysql.com</span></span><span class="tip">官方自带压测，临时验证一条 SQL 的并发表现够用。</span></a><a class="tile" href="https://github.com/Percona-Lab/tpcc-mysql" target="_blank" rel="noopener" title="事务型基准，比 sysbench 更贴近订单类业务。" style="--h:51"><span class="ico">T</span><span class="tt"><span class="nm">TPC-C / tpcc-mysql</span><span class="dm">github.com</span></span><span class="tip">事务型基准，比 sysbench 更贴近订单类业务。</span></a><a class="tile" href="https://dev.mysql.com/doc/refman/8.0/en/explain.html" target="_blank" rel="noopener" title="8.0.18+ 给真实耗时，比只看 rows 估值得靠谱得多。" style="--h:13"><span class="ico">E</span><span class="tt"><span class="nm">EXPLAIN ANALYZE</span><span class="dm">dev.mysql.com</span></span><span class="star-dot"></span><span class="tip">8.0.18+ 给真实耗时，比只看 rows 估值得靠谱得多。</span></a><a class="tile" href="https://dev.mysql.com/doc/refman/8.0/en/optimizer-trace.html" target="_blank" rel="noopener" title="优化器为什么选错索引，trace 里有答案。" style="--h:114"><span class="ico">O</span><span class="tt"><span class="nm">optimizer trace</span><span class="dm">dev.mysql.com</span></span><span class="tip">优化器为什么选错索引，trace 里有答案。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>高可用与复制</h3><span class="cnt">6</span><p>切换方案要能被演练验证；不能演练的方案等于没有。</p></div><div class="tiles"><a class="tile" href="https://github.com/openark/orchestrator" target="_blank" rel="noopener" title="MySQL 拓扑管理与自动选主，8.0 时代替代 MHA。" style="--h:232"><span class="ico">O</span><span class="tt"><span class="nm">orchestrator</span><span class="dm">github.com</span></span><span class="tip">MySQL 拓扑管理与自动选主，8.0 时代替代 MHA。</span></a><a class="tile" href="https://github.com/sysown/proxysql" target="_blank" rel="noopener" title="读写分离 + 连接池 + 故障摘除，切主后应用少改代码。" style="--h:66"><span class="ico">P</span><span class="tt"><span class="nm">ProxySQL</span><span class="dm">github.com</span></span><span class="tip">读写分离 + 连接池 + 故障摘除，切主后应用少改代码。</span></a><a class="tile" href="https://dev.mysql.com/doc/refman/8.0/en/group-replication.html" target="_blank" rel="noopener" title="官方组复制（MGR），Paxos 多数派提交，比半同步更强。" style="--h:13"><span class="ico">M</span><span class="tt"><span class="nm">MySQL Group Replication</span><span class="dm">dev.mysql.com</span></span><span class="tip">官方组复制（MGR），Paxos 多数派提交，比半同步更强。</span></a><a class="tile" href="https://github.com/patroni/patroni" target="_blank" rel="noopener" title="PostgreSQL 高可用编排，配合 etcd/Consul 做自动切换。" style="--h:13"><span class="ico">P</span><span class="tt"><span class="nm">Patroni</span><span class="dm">github.com</span></span><span class="tip">PostgreSQL 高可用编排，配合 etcd/Consul 做自动切换。</span></a><a class="tile" href="https://www.keepalived.org/" target="_blank" rel="noopener" title="VIP 漂移，切换脚本的最后一步通常靠它。" style="--h:298"><span class="ico">K</span><span class="tt"><span class="nm">Keepalived</span><span class="dm">keepalived.org</span></span><span class="tip">VIP 漂移，切换脚本的最后一步通常靠它。</span></a><a class="tile" href="https://developer.hashicorp.com/consul" target="_blank" rel="noopener" title="服务发现 + 健康检查，做数据库服务注册很常见。" style="--h:268"><span class="ico">C</span><span class="tt"><span class="nm">Consul</span><span class="dm">developer.hashicorp.com</span></span><span class="tip">服务发现 + 健康检查，做数据库服务注册很常见。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>监控与告警</h3><span class="cnt">8</span><p>指标不在多，在于「出问题时能指着它说话」。</p></div><div class="tiles"><a class="tile" href="https://prometheus.io/" target="_blank" rel="noopener" title="拉模式时序库，告警规则写在 PromQL 里，可版本化。" style="--h:348"><span class="ico">P</span><span class="tt"><span class="nm">Prometheus</span><span class="dm">prometheus.io</span></span><span class="star-dot"></span><span class="tip">拉模式时序库，告警规则写在 PromQL 里，可版本化。</span></a><a class="tile" href="https://github.com/prometheus/mysqld_exporter" target="_blank" rel="noopener" title="MySQL 指标导出，连库跑 QPS/连接数/复制延迟。" style="--h:210"><span class="ico">M</span><span class="tt"><span class="nm">mysqld_exporter</span><span class="dm">github.com</span></span><span class="star-dot"></span><span class="tip">MySQL 指标导出，连库跑 QPS/连接数/复制延迟。</span></a><a class="tile" href="https://github.com/prometheus-community/postgres_exporter" target="_blank" rel="noopener" title="PostgreSQL 指标导出，pg_stat_* 视图一把抓。" style="--h:71"><span class="ico">P</span><span class="tt"><span class="nm">postgres_exporter</span><span class="dm">github.com</span></span><span class="tip">PostgreSQL 指标导出，pg_stat_* 视图一把抓。</span></a><a class="tile" href="https://github.com/prometheus/node_exporter" target="_blank" rel="noopener" title="主机层指标，磁盘水位和 CPU 抖动靠它。" style="--h:326"><span class="ico">N</span><span class="tt"><span class="nm">node_exporter</span><span class="dm">github.com</span></span><span class="tip">主机层指标，磁盘水位和 CPU 抖动靠它。</span></a><a class="tile" href="https://grafana.com/grafana/dashboards/" target="_blank" rel="noopener" title="看板直接导社区模板，别自己从头画。" style="--h:328"><span class="ico">G</span><span class="tt"><span class="nm">Grafana</span><span class="dm">grafana.com</span></span><span class="star-dot"></span><span class="tip">看板直接导社区模板，别自己从头画。</span></a><a class="tile" href="https://prometheus.io/docs/alerting/latest/alertmanager/" target="_blank" rel="noopener" title="分组、抑制、静默，避免告警风暴。" style="--h:155"><span class="ico">A</span><span class="tt"><span class="nm">Alertmanager</span><span class="dm">prometheus.io</span></span><span class="tip">分组、抑制、静默，避免告警风暴。</span></a><a class="tile" href="https://www.percona.com/software/database-tools/percona-monitoring-and-management" target="_blank" rel="noopener" title="开箱即用的数据库监控套件，快速搭起来看效果。" style="--h:353"><span class="ico">P</span><span class="tt"><span class="nm">PMM (Percona Monitoring)</span><span class="dm">percona.com</span></span><span class="tip">开箱即用的数据库监控套件，快速搭起来看效果。</span></a><a class="tile" href="https://www.zabbix.com/" target="_blank" rel="noopener" title="传统企业常用，模板多；和 Prometheus 二选一即可。" style="--h:248"><span class="ico">Z</span><span class="tt"><span class="nm">Zabbix</span><span class="dm">zabbix.com</span></span><span class="tip">传统企业常用，模板多；和 Prometheus 二选一即可。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>迁移与信创</h3><span class="cnt">6</span><p>迁移的难点从来不是导数，是语法差异和一致性校验。</p></div><div class="tiles"><a class="tile" href="https://github.com/darold/ora2pg" target="_blank" rel="noopener" title="Oracle → PG/MySQL 结构与数据迁移，兼容性报告很有用。" style="--h:227"><span class="ico">O</span><span class="tt"><span class="nm">ora2pg</span><span class="dm">github.com</span></span><span class="star-dot"></span><span class="tip">Oracle → PG/MySQL 结构与数据迁移，兼容性报告很有用。</span></a><a class="tile" href="https://aws.amazon.com/dms/schema-conversion-tool/" target="_blank" rel="noopener" title="免费 GUI，Oracle→MySQL 的存储过程改写评估有参考价值。" style="--h:240"><span class="ico">A</span><span class="tt"><span class="nm">AWS Schema Conversion Tool</span><span class="dm">aws.amazon.com</span></span><span class="tip">免费 GUI，Oracle→MySQL 的存储过程改写评估有参考价值。</span></a><a class="tile" href="https://docs.percona.com/percona-toolkit/pt-table-checksum.html" target="_blank" rel="noopener" title="分块校验主从/迁移两侧一致性，比 CHECKSUM TABLE 适合大表。" style="--h:249"><span class="ico">P</span><span class="tt"><span class="nm">pt-table-checksum</span><span class="dm">docs.percona.com</span></span><span class="star-dot"></span><span class="tip">分块校验主从/迁移两侧一致性，比 CHECKSUM TABLE 适合大表。</span></a><a class="tile" href="https://github.com/alibaba/DataX" target="_blank" rel="noopener" title="异构数据同步，国产化项目里常见。" style="--h:106"><span class="ico">D</span><span class="tt"><span class="nm">DataX</span><span class="dm">github.com</span></span><span class="tip">异构数据同步，国产化项目里常见。</span></a><a class="tile" href="https://www.navicat.com.cn/" target="_blank" rel="noopener" title="小库搬家够用，注意字符集与时区。" style="--h:189"><span class="ico">N</span><span class="tt"><span class="nm">Navicat Data Transfer</span><span class="dm">navicat.com.cn</span></span><span class="tip">小库搬家够用，注意字符集与时区。</span></a><a class="tile" href="https://www.devart.com/dbforge/" target="_blank" rel="noopener" title="Schema Compare 做结构差异比对，迁移验收很省事。" style="--h:281"><span class="ico">D</span><span class="tt"><span class="nm">dbForge Studio</span><span class="dm">devart.com</span></span><span class="tip">Schema Compare 做结构差异比对，迁移验收很省事。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>SQL 审核与自动化平台</h3><span class="cnt">5</span><p>把「不许带 WHERE 的 UPDATE」变成流程，而不是靠人记。</p></div><div class="tiles"><a class="tile" href="https://github.com/hhyo/Archery" target="_blank" rel="noopener" title="SQL 上线工单 + 审核 + 慢查询，国内团队用得最多。" style="--h:358"><span class="ico">A</span><span class="tt"><span class="nm">Archery</span><span class="dm">github.com</span></span><span class="star-dot"></span><span class="tip">SQL 上线工单 + 审核 + 慢查询，国内团队用得最多。</span></a><a class="tile" href="https://github.com/cookieY/Yearning" target="_blank" rel="noopener" title="轻量 SQL 审核，Go 写的，部署快。" style="--h:109"><span class="ico">Y</span><span class="tt"><span class="nm">Yearning</span><span class="dm">github.com</span></span><span class="tip">轻量 SQL 审核，Go 写的，部署快。</span></a><a class="tile" href="https://github.com/hanchuanchuan/goInception" target="_blank" rel="noopener" title="审核引擎，可被自己的脚本调用，做自动拦截。" style="--h:71"><span class="ico">G</span><span class="tt"><span class="nm">goInception</span><span class="dm">github.com</span></span><span class="tip">审核引擎，可被自己的脚本调用，做自动拦截。</span></a><a class="tile" href="https://github.com/actiontech/sqle" target="_blank" rel="noopener" title="支持多库的 SQL 审核平台，规则可自定义。" style="--h:309"><span class="ico">S</span><span class="tt"><span class="nm">SQLE</span><span class="dm">github.com</span></span><span class="tip">支持多库的 SQL 审核平台，规则可自定义。</span></a><a class="tile" href="https://github.com/github/gh-ost" target="_blank" rel="noopener" title="大表在线 DDL，靠 binlog 追增量，生产改表首选。" style="--h:234"><span class="ico">G</span><span class="tt"><span class="nm">gh-ost</span><span class="dm">github.com</span></span><span class="star-dot"></span><span class="tip">大表在线 DDL，靠 binlog 追增量，生产改表首选。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>云与国产库</h3><span class="cnt">8</span><p>信创项目绕不开：知道每家产品的能力边界，比背参数重要。</p></div><div class="tiles"><a class="tile" href="https://www.aliyun.com/product/rds" target="_blank" rel="noopener" title="运维边界要清楚：备份策略、只读实例、代理层各管什么。" style="--h:80"><span class="ico">阿</span><span class="tt"><span class="nm">阿里云 RDS / PolarDB</span><span class="dm">aliyun.com</span></span><span class="tip">运维边界要清楚：备份策略、只读实例、代理层各管什么。</span></a><a class="tile" href="https://cloud.tencent.com/product/tdsql" target="_blank" rel="noopener" title="分布式版本常见于金融，分片键设计是关键。" style="--h:166"><span class="ico">腾</span><span class="tt"><span class="nm">腾讯云 TDSQL</span><span class="dm">cloud.tencent.com</span></span><span class="tip">分布式版本常见于金融，分片键设计是关键。</span></a><a class="tile" href="https://www.oceanbase.com/docs" target="_blank" rel="noopener" title="国产分布式库，多看它的 OBServer 与租户模型。" style="--h:145"><span class="ico">O</span><span class="tt"><span class="nm">OceanBase</span><span class="dm">oceanbase.com</span></span><span class="tip">国产分布式库，多看它的 OBServer 与租户模型。</span></a><a class="tile" href="https://docs.pingcap.com/" target="_blank" rel="noopener" title="HTAP 代表，理解 Region 与 TiKV 才好谈扩容。" style="--h:323"><span class="ico">T</span><span class="tt"><span class="nm">TiDB</span><span class="dm">docs.pingcap.com</span></span><span class="tip">HTAP 代表，理解 Region 与 TiKV 才好谈扩容。</span></a><a class="tile" href="https://www.dameng.com/" target="_blank" rel="noopener" title="Oracle 兼容度高，迁移项目里最常见。" style="--h:101"><span class="ico">达</span><span class="tt"><span class="nm">达梦 DM8</span><span class="dm">dameng.com</span></span><span class="tip">Oracle 兼容度高，迁移项目里最常见。</span></a><a class="tile" href="https://www.kingbase.com.cn/" target="_blank" rel="noopener" title="PG 系国产库，语法改造量比 Oracle→MySQL 小。" style="--h:313"><span class="ico">人</span><span class="tt"><span class="nm">人大金仓 KingbaseES</span><span class="dm">kingbase.com.cn</span></span><span class="tip">PG 系国产库，语法改造量比 Oracle→MySQL 小。</span></a><a class="tile" href="http://www.gbase.cn/" target="_blank" rel="noopener" title="国产分析型与交易型两条产品线，信创项目常见。" style="--h:282"><span class="ico">南</span><span class="tt"><span class="nm">南大通用 GBase</span><span class="dm">gbase.cn</span></span><span class="tip">国产分析型与交易型两条产品线，信创项目常见。</span></a><a class="tile" href="https://opengauss.org/" target="_blank" rel="noopener" title="华为开源的 PG 分支，很多国产库的技术底座。" style="--h:229"><span class="ico">O</span><span class="tt"><span class="nm">openGauss</span><span class="dm">opengauss.org</span></span><span class="tip">华为开源的 PG 分支，很多国产库的技术底座。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>学习与查证</h3><span class="cnt">8</span><p>结论要有出处：官方文档 > 博客，执行计划 > 感觉。</p></div><div class="tiles"><a class="tile" href="https://dev.mysql.com/doc/refman/8.0/en/" target="_blank" rel="noopener" title="第一手资料，参数含义与行为写得很清楚。" style="--h:41"><span class="ico">M</span><span class="tt"><span class="nm">MySQL 8.0 Reference Manual</span><span class="dm">dev.mysql.com</span></span><span class="star-dot"></span><span class="tip">第一手资料，参数含义与行为写得很清楚。</span></a><a class="tile" href="https://www.postgresql.org/docs/" target="_blank" rel="noopener" title="PG 文档质量极高，MVCC 和 WAL 章节建议通读。" style="--h:325"><span class="ico">P</span><span class="tt"><span class="nm">PostgreSQL Docs</span><span class="dm">postgresql.org</span></span><span class="tip">PG 文档质量极高，MVCC 和 WAL 章节建议通读。</span></a><a class="tile" href="https://docs.oracle.com/en/database/" target="_blank" rel="noopener" title="RMAN/DataGuard/AWR 官方手册，面试问到细节全靠它。" style="--h:44"><span class="ico">O</span><span class="tt"><span class="nm">Oracle Database Docs</span><span class="dm">docs.oracle.com</span></span><span class="tip">RMAN/DataGuard/AWR 官方手册，面试问到细节全靠它。</span></a><a class="tile" href="https://use-the-index-luke.com/" target="_blank" rel="noopener" title="索引与执行计划讲得最透的免费书，中文也有。" style="--h:195"><span class="ico">U</span><span class="tt"><span class="nm">Use The Index, Luke</span><span class="dm">use-the-index-luke.com</span></span><span class="star-dot"></span><span class="tip">索引与执行计划讲得最透的免费书，中文也有。</span></a><a class="tile" href="https://www.percona.com/blog/" target="_blank" rel="noopener" title="MySQL 内核与运维实践，版本升级踩坑常在这里首发。" style="--h:52"><span class="ico">P</span><span class="tt"><span class="nm">Percona Blog</span><span class="dm">percona.com</span></span><span class="tip">MySQL 内核与运维实践，版本升级踩坑常在这里首发。</span></a><a class="tile" href="https://db-engines.com/en/ranking" target="_blank" rel="noopener" title="看数据库流行度趋势，写方案做选型对比时有据可依。" style="--h:198"><span class="ico">D</span><span class="tt"><span class="nm">DB-Engines Ranking</span><span class="dm">db-engines.com</span></span><span class="tip">看数据库流行度趋势，写方案做选型对比时有据可依。</span></a><a class="tile" href="https://www.oreilly.com/library/view/high-performance-mysql/9781492080503/" target="_blank" rel="noopener" title="MySQL 性能优化的经典，第 4 版对 8.0。" style="--h:249"><span class="ico">H</span><span class="tt"><span class="nm">High Performance MySQL (4th)</span><span class="dm">oreilly.com</span></span><span class="tip">MySQL 性能优化的经典，第 4 版对 8.0。</span></a><a class="tile" href="https://dev.mysql.com/doc/dev/mysql-server/latest/" target="_blank" rel="noopener" title="想讲清 InnoDB 结构时翻这里，比二手中文资料靠谱。" style="--h:252"><span class="ico">M</span><span class="tt"><span class="nm">MySQL Internals Manual</span><span class="dm">dev.mysql.com</span></span><span class="tip">想讲清 InnoDB 结构时翻这里，比二手中文资料靠谱。</span></a></div></div>
+  </section>
+
+  <section class="sec" id="links">
+    <div class="sec-h"><h2>链接</h2><span class="n">导航 + 推荐</span></div>
+    <div class="grp rv"><div class="grp-h"><h3>文档与查证</h3><span class="cnt">7</span><p>遇到不确定的行为，先查文档，别靠记忆和博客。</p></div><div class="tiles"><a class="tile" href="https://dev.mysql.com/doc/" target="_blank" rel="noopener" title="参数、复制、InnoDB、错误码，第一手。" style="--h:238"><span class="ico">M</span><span class="tt"><span class="nm">MySQL 官方手册</span><span class="dm">dev.mysql.com</span></span><span class="star-dot"></span><span class="tip">参数、复制、InnoDB、错误码，第一手。</span></a><a class="tile" href="https://www.postgresql.org/docs/" target="_blank" rel="noopener" title="章节质量极高，MVCC/WAL/备份恢复可直接读通。" style="--h:86"><span class="ico">P</span><span class="tt"><span class="nm">PostgreSQL 文档</span><span class="dm">postgresql.org</span></span><span class="star-dot"></span><span class="tip">章节质量极高，MVCC/WAL/备份恢复可直接读通。</span></a><a class="tile" href="https://docs.oracle.com/en/database/" target="_blank" rel="noopener" title="RMAN、DataGuard、AWR 的权威解释。" style="--h:155"><span class="ico">O</span><span class="tt"><span class="nm">Oracle 文档库</span><span class="dm">docs.oracle.com</span></span><span class="star-dot"></span><span class="tip">RMAN、DataGuard、AWR 的权威解释。</span></a><a class="tile" href="https://docs.pingcap.com/" target="_blank" rel="noopener" title="分布式库的架构与运维，讲 Region/TiKV 最清楚。" style="--h:149"><span class="ico">T</span><span class="tt"><span class="nm">TiDB 文档</span><span class="dm">docs.pingcap.com</span></span><span class="tip">分布式库的架构与运维，讲 Region/TiKV 最清楚。</span></a><a class="tile" href="https://www.oceanbase.com/docs" target="_blank" rel="noopener" title="租户模型、OBServer、OBProxy 分层要分清。" style="--h:331"><span class="ico">O</span><span class="tt"><span class="nm">OceanBase 文档</span><span class="dm">oceanbase.com</span></span><span class="tip">租户模型、OBServer、OBProxy 分层要分清。</span></a><a class="tile" href="https://docs.opengauss.org/" target="_blank" rel="noopener" title="国产 PG 分支，很多产品的能力边界看它。" style="--h:55"><span class="ico">O</span><span class="tt"><span class="nm">openGauss 文档</span><span class="dm">docs.opengauss.org</span></span><span class="tip">国产 PG 分支，很多产品的能力边界看它。</span></a><a class="tile" href="https://wiki.archlinux.org/" target="_blank" rel="noopener" title="Linux 层面的坑基本都能在这里找到解释。" style="--h:355"><span class="ico">A</span><span class="tt"><span class="nm">Arch Wiki（系统排障）</span><span class="dm">wiki.archlinux.org</span></span><span class="tip">Linux 层面的坑基本都能在这里找到解释。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>社区与问答</h3><span class="cnt">5</span><p>提问前先搜；提问时给版本、给执行计划、给错误码。</p></div><div class="tiles"><a class="tile" href="https://stackoverflow.com/questions/tagged/mysql" target="_blank" rel="noopener" title="具体报错和语法问题命中率高。" style="--h:39"><span class="ico">S</span><span class="tt"><span class="nm">Stack Overflow · mysql</span><span class="dm">stackoverflow.com</span></span><span class="star-dot"></span><span class="tip">具体报错和语法问题命中率高。</span></a><a class="tile" href="https://dba.stackexchange.com/" target="_blank" rel="noopener" title="纯 DBA 向，方案类问题质量比 SO 高。" style="--h:96"><span class="ico">D</span><span class="tt"><span class="nm">DBA StackExchange</span><span class="dm">dba.stackexchange.com</span></span><span class="tip">纯 DBA 向，方案类问题质量比 SO 高。</span></a><a class="tile" href="https://forums.percona.com/" target="_blank" rel="noopener" title="XtraBackup/PT 工具的问题官方会回。" style="--h:269"><span class="ico">P</span><span class="tt"><span class="nm">Percona Community</span><span class="dm">forums.percona.com</span></span><span class="tip">XtraBackup/PT 工具的问题官方会回。</span></a><a class="tile" href="https://www.v2ex.com/go/db" target="_blank" rel="noopener" title="国内一线 DBA 的日常吐槽与招聘，信息真。" style="--h:213"><span class="ico">V</span><span class="tt"><span class="nm">V2EX · 数据库</span><span class="dm">v2ex.com</span></span><span class="tip">国内一线 DBA 的日常吐槽与招聘，信息真。</span></a><a class="tile" href="https://github.com/" target="_blank" rel="noopener" title="用开源工具出问题，issue 里通常已经有人踩过。" style="--h:66"><span class="ico">G</span><span class="tt"><span class="nm">GitHub Issues（工具仓库）</span><span class="dm">github.com</span></span><span class="star-dot"></span><span class="tip">用开源工具出问题，issue 里通常已经有人踩过。</span></a></div></div><div class="grp rv"><div class="grp-h"><h3>求职与背调</h3><span class="cnt">7</span><p>找 DBA/数据库岗的实际入口，以及查公司底细。</p></div><div class="tiles"><a class="tile" href="https://www.zhipin.com/" target="_blank" rel="noopener" title="国内数据库岗最多，能直接聊技术负责人。" style="--h:291"><span class="ico">B</span><span class="tt"><span class="nm">BOSS 直聘</span><span class="dm">zhipin.com</span></span><span class="star-dot"></span><span class="tip">国内数据库岗最多，能直接聊技术负责人。</span></a><a class="tile" href="https://www.liepin.com/" target="_blank" rel="noopener" title="中高端与原厂岗多一些，回复慢但岗位质量高。" style="--h:30"><span class="ico">猎</span><span class="tt"><span class="nm">猎聘</span><span class="dm">liepin.com</span></span><span class="tip">中高端与原厂岗多一些，回复慢但岗位质量高。</span></a><a class="tile" href="https://www.zhaopin.com/" target="_blank" rel="noopener" title="国企/事业单位/银行系岗位常挂这里。" style="--h:249"><span class="ico">智</span><span class="tt"><span class="nm">智联招聘</span><span class="dm">zhaopin.com</span></span><span class="tip">国企/事业单位/银行系岗位常挂这里。</span></a><a class="tile" href="https://maimai.cn/" target="_blank" rel="noopener" title="找内推、问真实团队情况，比招聘页靠谱。" style="--h:186"><span class="ico">脉</span><span class="tt"><span class="nm">脉脉</span><span class="dm">maimai.cn</span></span><span class="tip">找内推、问真实团队情况，比招聘页靠谱。</span></a><a class="tile" href="https://www.jobui.com/" target="_blank" rel="noopener" title="查公司薪资区间与岗位数量，做投递排序。" style="--h:246"><span class="ico">看</span><span class="tt"><span class="nm">看准网 / 职友集</span><span class="dm">jobui.com</span></span><span class="tip">查公司薪资区间与岗位数量，做投递排序。</span></a><a class="tile" href="https://www.gsxt.gov.cn/" target="_blank" rel="noopener" title="查公司主体、参保人数，判断是不是外包壳。" style="--h:175"><span class="ico">国</span><span class="tt"><span class="nm">国家企业信用信息公示系统</span><span class="dm">gsxt.gov.cn</span></span><span class="tip">查公司主体、参保人数，判断是不是外包壳。</span></a><a class="tile" href="http://zxgk.court.gov.cn/" target="_blank" rel="noopener" title="入职前查一眼，避免欠薪/被执行的公司。" style="--h:258"><span class="ico">中</span><span class="tt"><span class="nm">中国执行信息公开网</span><span class="dm">zxgk.court.gov.cn</span></span><span class="tip">入职前查一眼，避免欠薪/被执行的公司。</span></a></div></div>
+    <div class="grp rv"><div class="grp-h"><h3>网站推荐</h3><span class="cnt">12</span>
+      <p>值得读、值得订阅的。</p></div><div class="tiles"><a class="tile" href="https://use-the-index-luke.com/" target="_blank" rel="noopener" title="索引与执行计划的免费书，讲「为什么慢」讲得最透。" style="--h:195"><span class="ico">U</span><span class="tt"><span class="nm">Use The Index, Luke</span><span class="dm">use-the-index-luke.com</span></span><span class="star-dot"></span><span class="tip">索引与执行计划的免费书，讲「为什么慢」讲得最透。</span></a><a class="tile" href="https://www.percona.com/blog/" target="_blank" rel="noopener" title="MySQL 版本升级、参数、复制的实战坑，更新稳定。" style="--h:52"><span class="ico">P</span><span class="tt"><span class="nm">Percona Blog</span><span class="dm">percona.com</span></span><span class="tip">MySQL 版本升级、参数、复制的实战坑，更新稳定。</span></a><a class="tile" href="https://dev.mysql.com/blog-archive/" target="_blank" rel="noopener" title="新版本特性与行为变更的一手来源。" style="--h:147"><span class="ico">M</span><span class="tt"><span class="nm">MySQL Server Blog（官方）</span><span class="dm">dev.mysql.com</span></span><span class="tip">新版本特性与行为变更的一手来源。</span></a><a class="tile" href="https://planet.mysql.com/" target="_blank" rel="noopener" title="聚合各路 MySQL 作者的更新，省得一个个订。" style="--h:2"><span class="ico">P</span><span class="tt"><span class="nm">Planet MySQL</span><span class="dm">planet.mysql.com</span></span><span class="tip">聚合各路 MySQL 作者的更新，省得一个个订。</span></a><a class="tile" href="https://www.cybertec-postgresql.com/en/blog/" target="_blank" rel="noopener" title="PG 内核向文章，讲 MVCC/vacuum 很清楚。" style="--h:244"><span class="ico">C</span><span class="tt"><span class="nm">Cybertec · PostgreSQL</span><span class="dm">cybertec-postgresql.com</span></span><span class="tip">PG 内核向文章，讲 MVCC/vacuum 很清楚。</span></a><a class="tile" href="https://www.vividcortex.com/blog" target="_blank" rel="noopener" title="性能方法论，讲「怎么量」比讲参数有用。" style="--h:92"><span class="ico">B</span><span class="tt"><span class="nm">Baron Schwartz（VividCortex 博客）</span><span class="dm">vividcortex.com</span></span><span class="tip">性能方法论，讲「怎么量」比讲参数有用。</span></a><a class="tile" href="http://highscalability.com/" target="_blank" rel="noopener" title="架构案例集，面试聊容量评估能借它的框架。" style="--h:113"><span class="ico">H</span><span class="tt"><span class="nm">High Scalability</span><span class="dm">highscalability.com</span></span><span class="tip">架构案例集，面试聊容量评估能借它的框架。</span></a><a class="tile" href="https://db-engines.com/en/" target="_blank" rel="noopener" title="数据库流行度与趋势，做选型对比时的客观依据。" style="--h:172"><span class="ico">D</span><span class="tt"><span class="nm">DB-Engines</span><span class="dm">db-engines.com</span></span><span class="tip">数据库流行度与趋势，做选型对比时的客观依据。</span></a><a class="tile" href="https://github.com/shlomi-noach/awesome-mysql" target="_blank" rel="noopener" title="工具/资源清单，找冷门工具很快。" style="--h:227"><span class="ico">A</span><span class="tt"><span class="nm">Awesome MySQL（GitHub）</span><span class="dm">github.com</span></span><span class="tip">工具/资源清单，找冷门工具很快。</span></a><a class="tile" href="https://github.com/pingcap/awesome-database-learning" target="_blank" rel="noopener" title="数据库学习路线与课程，补理论基础用。" style="--h:230"><span class="ico">A</span><span class="tt"><span class="nm">Awesome Database Learning</span><span class="dm">github.com</span></span><span class="tip">数据库学习路线与课程，补理论基础用。</span></a><a class="tile" href="https://db-book.com/" target="_blank" rel="noopener" title="教材级基础，面试问「为什么用 B+ 树」时能讲透。" style="--h:53"><span class="ico">《</span><span class="tt"><span class="nm">《数据库系统概念》配套站点</span><span class="dm">db-book.com</span></span><span class="tip">教材级基础，面试问「为什么用 B+ 树」时能讲透。</span></a><a class="tile" href="https://www.sqlstyle.guide/" target="_blank" rel="noopener" title="SQL 书写规范，写文档和评审时直接引用。" style="--h:247"><span class="ico">S</span><span class="tt"><span class="nm">SQL Style Guide</span><span class="dm">sqlstyle.guide</span></span><span class="tip">SQL 书写规范，写文档和评审时直接引用。</span></a></div></div>
+  </section>
+
+  <section class="sec" id="posts">
+    <div class="sec-h"><h2>文章</h2><span class="n">进行中</span></div>
+    <div class="posts"><a class="post rv" href="#"><span class="t">三个容器量出 RTO：一次 MySQL 主从切换演练</span><span class="tag">演练</span></a><a class="post rv" href="#"><span class="t">误删 100 行之后：用全备 + binlog 把数据捞回来</span><span class="tag">备份</span></a><a class="post rv" href="#"><span class="t">半同步到底能不能零丢失？我故意做了一次降级实验</span><span class="tag">复制</span></a></div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="sec-h"><h2>关于</h2></div>
+    <div class="about rv">
+<p class="lead">这里放我做过的事，不放我是谁。</p>
+<p>方向：数据库。主力 MySQL（主从复制、备份恢复、慢查询与索引优化、参数调优），Oracle 与 PostgreSQL 有实操。日常用 Python / Shell 写巡检、备份校验与监控采集的脚本。</p>
+<p>这个站存在的理由很简单：数据库运维这行，说「我熟悉备份恢复」很容易，证明「我的备份真的能恢复」很难。所以我把做过的事都落成可以跑的东西——Docker 起的主从集群、故障注入脚本、切换检查清单、PITR 演练报告、压测前后对比。</p>
+<p class="muted">本站用 Astro 构建，主题（LogFlow）由我自己维护。</p>
+
+      <button class="mail" id="mail">✉ kreston8@163.com <span style="opacity:.55;font-weight:400">点击复制</span></button>
+    </div>
+    <div class="note">预览 v2：<b>—</b> 处是待填的真实数据；仓库链接待上线；5 篇主题使用文档按你的要求删除。本站不公开姓名、城市与任职信息。</div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Kreston8</span><span class="dot"></span>
+  <span>Built with Astro</span><span class="dot"></span>
+  <a href="mailto:kreston8@163.com">kreston8@163.com</a>
+</div></footer>
+
+<script is:inline>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  var saved=localStorage.getItem('theme');
+  if(saved==='dark'||(!saved&&matchMedia('(prefers-color-scheme:dark)').matches)) root.dataset.theme='dark';
+  function paint(){btn.textContent = root.dataset.theme==='dark' ? '☀' : '☾';}
+  paint();
+  btn.onclick=function(){
+    root.dataset.theme = root.dataset.theme==='dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', root.dataset.theme); paint();
+  };
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{rootMargin:'-8% 0px -6% 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+  var secs=[].slice.call(document.querySelectorAll('section[id]'));
+  var navA=[].slice.call(document.querySelectorAll('.links a'));
+  var spy=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        navA.forEach(function(a){a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id)});
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(function(s){spy.observe(s)});
+  var mail=document.getElementById('mail');
+  mail.onclick=function(){ navigator.clipboard&&navigator.clipboard.writeText('kreston8@163.com'); };
+})();
+</script>
+
+</body></html>
