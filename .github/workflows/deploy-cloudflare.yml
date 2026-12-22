@@ -1,0 +1,42 @@
+name: Deploy to Cloudflare
+
+# push 到 main 自动构建并部署到 Cloudflare Workers（静态资源，见 wrangler.jsonc）
+# 需要在仓库 Settings → Secrets and variables → Actions 里配置：
+#   CLOUDFLARE_API_TOKEN   （Cloudflare → My Profile → API Tokens，模板选 Edit Cloudflare Workers）
+#   CLOUDFLARE_ACCOUNT_ID  （Cloudflare 控制台 Workers & Pages 首页右侧的 Account ID）
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
