@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
 import FormattedDate from "../../components/FormattedDate.astro";
-import { SITE_TITLE } from "../../consts";
+import RssSubscribe from "../../components/RssSubscribe.astro";
+import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { taxonomySlug } from "../../utils/content";
 import { withBase } from "../../utils/withBase";
@@ -23,7 +24,10 @@ const items = [...issue.data.items].sort((a, b) => {
 <SiteLayout title={`第 ${issue.data.issue} 期 · ${issue.data.title} | ${SITE_TITLE}`} description={issue.data.description ?? issue.data.title} type="article">
   <article class="weekly-article">
     <header class="weekly-head">
-      <nav aria-label="面包屑"><a href={withBase("/weekly/")}>周刊</a><span>/</span><span>第&nbsp;{issue.data.issue}&nbsp;期</span></nav>
+      <nav aria-label="面包屑" class="weekly-nav">
+        <span class="weekly-nav-crumb"><a href={withBase("/weekly/")}>{PAGE_COPY.weekly.title}</a><span>/</span><span>第 {issue.data.issue} 期</span></span>
+        <RssSubscribe compact />
+      </nav>
       <p class="weekly-kicker">第&nbsp;{issue.data.issue}&nbsp;期 · <FormattedDate date={issue.data.pubDate} /></p>
       <h1>{issue.data.title}</h1>
       {issue.data.description && <p class="weekly-lead">{issue.data.description}</p>}
@@ -59,7 +63,7 @@ const items = [...issue.data.items].sort((a, b) => {
 
     <footer class="weekly-foot">
       <a href={withBase("/weekly/")}>← 全部周刊</a>
-      <a href={withBase("/blog/")}>看文章 →</a>
+      <RssSubscribe />
     </footer>
   </article>
 </SiteLayout>
@@ -68,9 +72,10 @@ const items = [...issue.data.items].sort((a, b) => {
   .weekly-article { width: var(--reading-max-width); max-width: 100%; margin: 0 auto; }
 
   .weekly-head { margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
-  .weekly-head nav { display: flex; gap: .4rem; margin-bottom: .6rem; color: var(--muted); font-size: .75rem; }
-  .weekly-head nav a { color: var(--muted); }
-  .weekly-head nav a:hover { color: var(--a1); }
+  .weekly-nav { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; color: var(--muted); font-size: .75rem; }
+  .weekly-nav-crumb { display: flex; gap: .4rem; }
+  .weekly-nav a { color: var(--muted); }
+  .weekly-nav a:hover { color: var(--a1); }
   .weekly-kicker { margin: 0; color: var(--a1); font-family: var(--font-family-mono); font-size: .6875rem; letter-spacing: .06em; }
   .weekly-head h1 { margin: .5rem 0 0; font-family: var(--font-family-serif); font-size: clamp(26px, 3.4vw, 34px); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
   .weekly-lead { margin: .7rem 0 0; color: var(--ink2); font-size: .875rem; line-height: 1.7; }
@@ -103,9 +108,10 @@ const items = [...issue.data.items].sort((a, b) => {
   .weekly-items li a:hover .weekly-item-title { color: var(--a1); }
   .weekly-item-note { display: block; margin-top: .1rem; color: var(--ink2); font-size: .8125rem; line-height: 1.65; }
 
-  .weekly-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
+  .weekly-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
 
   @media (max-width: 560px) {
     .weekly-items li a { gap: .6rem; }
+    .weekly-nav-crumb { flex-wrap: wrap; }
   }
 </style>

@@ -1,6 +1,6 @@
 ---
 import PageHeader from "../components/PageHeader.astro";
-import { PAGE_COPY, PROJECTS, SITE_TITLE, SKILLS } from "../consts";
+import { PAGE_COPY, PROJECT_CATEGORIES, PROJECTS, SITE_TITLE, SKILLS } from "../consts";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { withBase } from "../utils/withBase";
 ---
@@ -8,23 +8,46 @@ import { withBase } from "../utils/withBase";
 <SiteLayout title={`${PAGE_COPY.projects.title} | ${SITE_TITLE}`} description={PAGE_COPY.projects.description}>
   <PageHeader title={PAGE_COPY.projects.title} description={PAGE_COPY.projects.description} meta={`${PROJECTS.length} 个项目`} />
 
-  <div class="projects">
+  <nav class="filters" aria-label="项目分类筛选">
+    {PROJECT_CATEGORIES.map((category, index) => (
+      <button
+        type="button"
+        class:list={["filter", { active: index === 0 }]}
+        data-category={category}
+        aria-pressed={index === 0 ? "true" : "false"}
+      >
+        {category}
+        <span class="count">{category === "全部" ? PROJECTS.length : PROJECTS.filter((p) => p.category === category).length}</span>
+      </button>
+    ))}
+  </nav>
+
+  <ul class="project-list" id="project-list">
     {PROJECTS.map((project) => (
-      <article class="project">
-        <a class="cover" href={project.repo} target="_blank" rel="noopener noreferrer" aria-label={project.title}>
+      <li class="project-item" data-category={project.category}>
+        <a class="project-cover" href={withBase(`/projects/${project.id}/`)} aria-label={project.title}>
           <img src={withBase(project.cover)} alt={project.title} loading="lazy" />
         </a>
-        <div class="body">
-          <h2><a href={project.repo} target="_blank" rel="noopener noreferrer">{project.title}</a></h2>
-          <p class="excerpt">{project.excerpt}</p>
-          <ul class="chips">
-            {project.chips.map((chip) => <li>{chip}</li>)}
-          </ul>
-          <span class="repo">{project.repoLabel}</span>
-        </div>
-      </article>
+        <article class="project-body">
+          <p class="project-kicker">
+            <span class="project-category">{project.category}</span>
+            <span class="sep">·</span>
+            <span class="project-date">{project.releaseDate ?? "开源项目"}</span>
+          </p>
+          <h2 class="project-title"><a href={withBase(`/projects/${project.id}/`)}>{project.title}</a></h2>
+          <p class="project-desc">{project.excerpt}</p>
+          <footer class="project-meta">
+            <div class="project-tags">
+              {project.chips.map((chip) => <span>{chip}</span>)}
+            </div>
+            <a class="detail-link" href={withBase(`/projects/${project.id}/`)}>详情 →</a>
+          </footer>
+        </article>
+      </li>
     ))}
-  </div>
+  </ul>
+
+  <p class="empty-filter" id="empty-filter" hidden>这一分类下还没有项目。</p>
 
   <section class="skills">
     <h2>能力边界</h2>
@@ -41,85 +64,141 @@ import { withBase } from "../utils/withBase";
   </section>
 </SiteLayout>
 
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".filter"));
+  const items = Array.from(document.querySelectorAll<HTMLElement>(".project-item"));
+  const empty = document.getElementById("empty-filter");
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const category = button.dataset.category;
+      for (const b of buttons) {
+        const active = b === button;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      }
+      let visible = 0;
+      for (const item of items) {
+        const show = category === "全部" || item.dataset.category === category;
+        item.hidden = !show;
+        if (show) visible++;
+      }
+      if (empty) empty.hidden = visible > 0;
+    });
+  }
+</script>
+
 <style>
-  .projects {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-  .project {
+  .filters {
     display: flex;
-    flex-direction: column;
-    min-width: 0;
-    border: 1px solid var(--line);
-    background: var(--card);
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0 0 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
   }
-  .cover {
+  .filter {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .45rem;
+    padding: .35rem .75rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink2);
+    font-family: var(--font-family-text);
+    font-size: .8125rem;
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .filter:hover { color: var(--a1); border-color: var(--muted); }
+  .filter.active { color: var(--a1); border-color: var(--a1); }
+  .filter .count { color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; }
+  .filter.active .count { color: var(--a1); }
+
+  .project-list { margin: 0; padding: 0; list-style: none; }
+  .project-item {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--line2);
+  }
+  .project-item:first-child { padding-top: 0; }
+  .project-item[hidden] { display: none; }
+
+  .project-cover {
     display: block;
     aspect-ratio: 1 / 1;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
+    border: 1px solid var(--line);
     background: var(--bg2);
+    overflow: hidden;
   }
-  .cover img {
+  .project-cover img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform .2s ease;
   }
-  .project:hover .cover img { transform: scale(1.02); }
-  .body {
+  .project-item:hover .project-cover img { transform: scale(1.02); }
+
+  .project-body { min-width: 0; }
+  .project-kicker {
     display: flex;
-    flex-direction: column;
-    flex: 1;
-    padding: .8rem .85rem .85rem;
+    align-items: baseline;
+    gap: .4rem;
+    margin: 0 0 .35rem;
+    font-family: var(--font-family-mono);
+    font-size: .75rem;
   }
-  .project h2 {
-    margin: 0;
-    font-size: .9375rem;
-    font-weight: 600;
-    line-height: 1.45;
-  }
-  .project h2 a { color: var(--ink); }
-  .project h2 a:hover { color: var(--a1); text-decoration: none; }
-  .excerpt {
+  .project-category { color: var(--a1); }
+  .project-kicker .sep { color: var(--muted); }
+  .project-date { color: var(--muted); font-size: .6875rem; }
+  .project-title { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.5; }
+  .project-title a { color: var(--ink); }
+  .project-item:hover .project-title a { color: var(--a1); }
+  .project-desc {
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     margin: .45rem 0 0;
     color: var(--ink2);
-    font-size: .8125rem;
-    line-height: 1.6;
+    font-size: .875rem;
+    line-height: 1.7;
   }
-  .chips { display: flex; flex-wrap: wrap; gap: .25rem .35rem; margin: .65rem 0 0; padding: 0; list-style: none; }
-  .chips li {
-    color: var(--muted); font-family: var(--font-family-mono); font-size: .625rem;
+  .project-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: .7rem;
+  }
+  .project-tags { display: flex; flex-wrap: wrap; gap: .25rem .4rem; }
+  .project-tags span {
+    color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem;
     border: 1px solid var(--line); border-radius: 3px; padding: .05rem .35rem;
   }
-  .repo {
-    margin-top: .65rem; padding-top: .55rem; border-top: 1px solid var(--line2);
-    color: var(--muted); font-family: var(--font-family-mono); font-size: .625rem;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
+  .detail-link { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; white-space: nowrap; }
+  .detail-link:hover { color: var(--a1); }
+  .empty-filter { margin: 1.5rem 0 0; color: var(--muted); font-size: .875rem; }
+  .empty-filter[hidden] { display: none; }
 
   .skills { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
   .skills > h2 { margin: 0 0 1.25rem; font-size: 1.125rem; }
   .skill-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.75rem 3rem; }
   .skill-name { display: flex; align-items: baseline; gap: .5rem; margin: 0; color: var(--ink); font-family: var(--font-family-serif); font-size: 1rem; font-weight: 600; }
   .skill-name span { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; font-weight: 400; }
-  .skill .chips { margin-top: .6rem; }
-  .skill .chips li { font-size: .6875rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .3rem .4rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+  .chips li {
+    color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem;
+    border: 1px solid var(--line); border-radius: 3px; padding: .05rem .4rem;
+  }
 
-  @media (max-width: 1080px) {
-    .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (max-width: 760px) {
-    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+  @media (max-width: 560px) {
+    .project-item { grid-template-columns: 128px minmax(0, 1fr); gap: .9rem; padding: 1.1rem 0; }
+    .project-title { font-size: 1rem; }
     .skill-grid { grid-template-columns: 1fr; gap: 1.5rem; }
-  }
-  @media (max-width: 400px) {
-    .projects { grid-template-columns: 1fr; }
   }
 </style>

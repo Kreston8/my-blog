@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import FormattedDate from "../../components/FormattedDate.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import RssSubscribe from "../../components/RssSubscribe.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { withBase } from "../../utils/withBase";
@@ -15,7 +16,9 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
 ---
 
 <SiteLayout title={`${PAGE_COPY.weekly.title} | ${SITE_TITLE}`} description={PAGE_COPY.weekly.description}>
-  <PageHeader title={PAGE_COPY.weekly.title} description={PAGE_COPY.weekly.description} meta={`${issues.length} 期`} />
+  <PageHeader title={PAGE_COPY.weekly.title} description={PAGE_COPY.weekly.description} meta={`${issues.length} 期`} description-action>
+    <RssSubscribe slot="description-action" />
+  </PageHeader>
 
   <div class="weekly-layout">
     <section>
@@ -54,10 +57,7 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     <aside class="weekly-sidebar">
       <section class="weekly-panel">
         <h2 class="weekly-panel-title">订阅</h2>
-        <a class="weekly-rss" href={withBase("/rss.xml")}>
-          <span class="rss-mark" aria-hidden="true">RSS</span>
-          <span>订阅{PAGE_COPY.weekly.title}</span>
-        </a>
+        <RssSubscribe />
         <p class="weekly-panel-note">只推送周刊新期，不含文章。</p>
       </section>
       {tags.length > 0 && (
@@ -171,17 +171,6 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     text-transform: uppercase;
   }
   .weekly-panel-note { margin: .55rem 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
-  .weekly-rss {
-    display: flex; align-items: center; gap: .55rem;
-    color: var(--ink); font-size: .875rem; text-decoration: none;
-  }
-  .weekly-rss:hover { color: var(--a1); }
-  .rss-mark {
-    display: inline-block; padding: .1rem .4rem;
-    border: 1px solid var(--a1); border-radius: 3px;
-    color: var(--a1); font-family: var(--font-family-mono); font-size: .625rem;
-    letter-spacing: .06em;
-  }
   .weekly-panel-tags { display: flex; flex-wrap: wrap; gap: .3rem .6rem; }
   .weekly-panel-tags a { color: var(--ink2); font-size: .8125rem; }
   .weekly-panel-tags a:hover { color: var(--a1); }

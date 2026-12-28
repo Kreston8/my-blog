@@ -1,0 +1,105 @@
+---
+import { PROJECTS, SITE_TITLE } from "../../consts";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { withBase } from "../../utils/withBase";
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const related = PROJECTS.filter((p) => p.id !== project.id);
+---
+
+<SiteLayout title={`${project.title} | ${SITE_TITLE}`} description={project.excerpt}>
+  <article class="project-detail">
+    <nav aria-label="面包屑" class="crumb"><a href={withBase("/projects/")}>项目</a><span>/</span><span>{project.title}</span></nav>
+
+    <header class="detail-head">
+      <p class="kicker">
+        <span class="category">{project.category}</span>
+        <span class="sep">·</span>
+        <span>{project.releaseDate ?? "开源项目"}</span>
+      </p>
+      <h1>{project.title}</h1>
+      <p class="lead">{project.excerpt}</p>
+      <div class="links">
+        <a class="primary" href={project.repo} target="_blank" rel="noopener noreferrer">GitHub 仓库：{project.repoLabel} ↗</a>
+        {project.release && <a href={project.release} target="_blank" rel="noopener noreferrer">最新 Releases ↗</a>}
+      </div>
+      <ul class="highlights">
+        {project.highlights.map((h) => <li>{h}</li>)}
+      </ul>
+    </header>
+
+    <div class="hero"><img src={withBase(project.cover)} alt={project.title} /></div>
+
+    <div class="sections">
+      {project.sections.map((section) => (
+        <section>
+          <h2>{section.heading}</h2>
+          <p>{section.body}</p>
+        </section>
+      ))}
+    </div>
+
+    {project.gallery && project.gallery.length > 0 && (
+      <section class="gallery" aria-label="真实截图">
+        <h2 class="gallery-title">真实截图</h2>
+        <div class="gallery-grid">
+          {project.gallery.map((image) => (
+            <figure><img src={withBase(image.src)} alt={image.alt} loading="lazy" /><figcaption>{image.alt}</figcaption></figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="legal">
+      <h2>版权与商标声明</h2>
+      <p>{project.legal}</p>
+    </section>
+
+    <footer class="detail-foot">
+      <a href={withBase("/projects/")}>← 全部项目</a>
+      <div class="related">
+        {related.map((p) => <a href={withBase(`/projects/${p.id}/`)}>{p.title} →</a>)}
+      </div>
+    </footer>
+  </article>
+</SiteLayout>
+
+<style>
+  .project-detail { width: var(--reading-max-width); max-width: 100%; margin: 0 auto; }
+  .crumb { display: flex; gap: .4rem; margin-bottom: 1rem; color: var(--muted); font-size: .75rem; }
+  .crumb a { color: var(--muted); }
+  .crumb a:hover { color: var(--a1); }
+  .detail-head { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  .kicker { display: flex; gap: .4rem; margin: 0; font-family: var(--font-family-mono); font-size: .6875rem; }
+  .category, .sep { color: var(--a1); }
+  .kicker span:last-child { color: var(--muted); }
+  .detail-head h1 { margin: .5rem 0 0; font-family: var(--font-family-serif); font-size: clamp(26px, 3.4vw, 34px); font-weight: 600; line-height: 1.25; }
+  .lead { margin: .7rem 0 0; color: var(--ink2); font-size: .9375rem; line-height: 1.75; }
+  .links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.1rem; font-size: .8125rem; }
+  .links a { color: var(--a1); font-family: var(--font-family-mono); font-size: .75rem; }
+  .links a.primary { padding: .4rem .75rem; border: 1px solid var(--a1); border-radius: 3px; }
+  .links a:hover { text-decoration: none; background: var(--bg2); }
+  .highlights { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .highlights li { color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; border: 1px solid var(--line); border-radius: 3px; padding: .05rem .45rem; }
+  .hero { margin: 1.75rem 0 2rem; border: 1px solid var(--line); background: var(--bg2); }
+  .hero img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .sections { display: grid; gap: 1.75rem; }
+  .sections h2, .gallery-title, .legal h2 { margin: 0 0 .5rem; font-size: 1.0625rem; }
+  .sections p, .legal p { margin: 0; color: var(--ink2); font-size: .9375rem; line-height: 1.8; }
+  .gallery { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .gallery figure { margin: 0; }
+  .gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); }
+  .gallery figcaption { margin-top: .4rem; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+  .legal { margin-top: 2.25rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); background: var(--bg2); }
+  .legal p { font-size: .8125rem; line-height: 1.75; color: var(--muted); }
+  .detail-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
+  .related { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .related a, .detail-foot > a { color: var(--muted); }
+  .related a:hover, .detail-foot > a:hover { color: var(--a1); }
+  @media (max-width: 560px) { .gallery-grid { grid-template-columns: 1fr; } }
+</style>
