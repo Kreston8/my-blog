@@ -105,9 +105,17 @@ heroImage: ./cover.png
 - 文章图片：可放在文章目录并通过 `heroImage` 引用，但不是必需项。
 - favicon：替换 `public/favicon.svg` 即可更新默认头像和站点图标。
 
-## GitHub Pages
+## 部署
 
-将仓库 Pages Source 设置为 **GitHub Actions**，推送到 `main` 后自动部署。工作流会设置 `SITE_URL=https://<owner>.github.io` 与 `BASE_PATH=/<repository-name>`。
+推送到 `main` 后由 GitHub Actions 自动构建并部署到 **Cloudflare Workers**（静态资源，配置见 `wrangler.jsonc`，工作流 `.github/workflows/deploy-cloudflare.yml`）：
+
+- 站点地址：<https://kreston8.xyz>
+- 部署前需要在仓库 Settings → Secrets and variables → Actions 配置两个 secret：
+  - `CLOUDFLARE_API_TOKEN` — Cloudflare → My Profile → API Tokens → Create Token（模板选 Edit Cloudflare Workers）
+  - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare 控制台 Workers & Pages 页面右侧的 Account ID
+- 缺 secret 时工作流会在 Check 步骤直接报错，不会白跑构建。
+- wrangler 版本固定在 `devDependencies`（v4），本地与 CI 用同一条命令：`npm ci && npm run build && npx wrangler deploy`。
+- 本地验证部署配置（不上传）：`npx wrangler deploy --dry-run`
 
 ## 自定义边界
 

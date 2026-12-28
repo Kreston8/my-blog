@@ -1,9 +1,14 @@
 name: Deploy to Cloudflare
 
-# push 到 main 自动构建并部署到 Cloudflare Workers（静态资源，见 wrangler.jsonc）
-# 需要在仓库 Settings → Secrets and variables → Actions 里配置：
-#   CLOUDFLARE_API_TOKEN   （Cloudflare → My Profile → API Tokens，模板选 Edit Cloudflare Workers）
-#   CLOUDFLARE_ACCOUNT_ID  （Cloudflare 控制台 Workers & Pages 首页右侧的 Account ID）
+# push 到 main 自动构建并部署到 Cloudflare Workers（静态资源，见 wrangler.jsonc）。
+# wrangler 来自 devDependencies（v4），所以这里用 npx wrangler deploy，而不是
+# cloudflare/wrangler-action@v3 —— 那个 action 会自己装 3.90，认不出 assets-only 配置。
+#
+# 需要在这个仓库 Settings → Secrets and variables → Actions 里配置两个 secret：
+#   CLOUDFLARE_API_TOKEN   Cloudflare → My Profile → API Tokens → Create Token
+#                          模板选 Edit Cloudflare Workers（或自定义：Workers Scripts 编辑）
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare 控制台 Workers & Pages 页面右侧的 Account ID
+# 缺任何一个，下面的 Check 步骤会直接报错并说明缺的是哪一个。
 
 on:
   push:
@@ -28,6 +33,22 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Check Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=0
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is missing. Settings → Secrets and variables → Actions → New repository secret."
+            missing=1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID is missing. Settings → Secrets and variables → Actions → New repository secret."
+            missing=1
+          fi
+          exit $missing
+
       - name: Install
         run: npm ci
 
@@ -35,8 +56,7 @@ jobs:
         run: npm run build
 
       - name: Deploy
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+        run: npx --no-install wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
