@@ -20,6 +20,11 @@ const items = [...issue.data.items].sort((a, b) => {
   const bt = b.date ? b.date.valueOf() : 0;
   return bt - at;
 });
+
+const allIssues = (await getCollection("weekly")).sort((a, b) => a.data.issue - b.data.issue);
+const currentIndex = allIssues.findIndex((item) => item.id === issue.id);
+const prevIssue = currentIndex > 0 ? allIssues[currentIndex - 1] : null;
+const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? allIssues[currentIndex + 1] : null;
 ---
 
 <SiteLayout title={`第 ${issue.data.issue} 期 · ${issue.data.title} | ${SITE_TITLE}`} description={issue.data.description ?? issue.data.title} type="article">
@@ -69,6 +74,21 @@ const items = [...issue.data.items].sort((a, b) => {
       </div>
       <EmailSubscribe />
     </section>
+
+    <nav class="weekly-pager" aria-label="上一期与下一期">
+      {prevIssue && (
+        <a class="weekly-pager-link prev" href={withBase(`/weekly/${prevIssue.id}/`)}>
+          <span class="weekly-pager-label">← 上一期</span>
+          <span class="weekly-pager-title">第 {prevIssue.data.issue} 期 · {prevIssue.data.title}</span>
+        </a>
+      )}
+      {nextIssue && (
+        <a class="weekly-pager-link next" href={withBase(`/weekly/${nextIssue.id}/`)}>
+          <span class="weekly-pager-label">下一期 →</span>
+          <span class="weekly-pager-title">第 {nextIssue.data.issue} 期 · {nextIssue.data.title}</span>
+        </a>
+      )}
+    </nav>
 
     <footer class="weekly-foot">
       <a href={withBase("/weekly/")}>← 全部周刊</a>
@@ -122,11 +142,20 @@ const items = [...issue.data.items].sort((a, b) => {
   .weekly-subscribe-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; flex-wrap: wrap; }
   .weekly-subscribe-head h2 { margin: 0; font-size: 1rem; }
   .weekly-subscribe-box :global(.email-subscribe) { max-width: 360px; }
+  .weekly-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2.5rem; }
+  .weekly-pager-link { display: flex; flex-direction: column; gap: .35rem; padding: 1rem 1.1rem; border: 1px solid var(--line); background: var(--card); text-decoration: none; transition: border-color .15s ease; }
+  .weekly-pager-link:hover { border-color: var(--a1); }
+  .weekly-pager-link.next { grid-column: 2; text-align: right; }
+  .weekly-pager-label { color: var(--a1); font-family: var(--font-family-mono); font-size: .6875rem; }
+  .weekly-pager-title { color: var(--ink); font-size: .875rem; font-weight: 500; line-height: 1.5; }
+  .weekly-pager-link:hover .weekly-pager-title { color: var(--a1); }
   .weekly-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
   .weekly-foot-actions { display: inline-flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
 
   @media (max-width: 560px) {
     .weekly-items li a { gap: .6rem; }
     .weekly-nav-crumb { flex-wrap: wrap; }
+    .weekly-pager { grid-template-columns: 1fr; }
+    .weekly-pager-link.next { grid-column: auto; text-align: left; }
   }
 </style>

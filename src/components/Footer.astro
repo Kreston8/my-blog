@@ -1,11 +1,15 @@
 ---
-import { COPYRIGHT_NAME, SOCIAL_LINKS } from "../consts";
+import { COPYRIGHT_NAME, SOCIAL_LINKS, SUPPORT } from "../consts";
+import { withBase } from "../utils/withBase";
 import SocialIcon from "./SocialIcon.astro";
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
   <div class="footer-inner">
-    <p>© {year} {COPYRIGHT_NAME} · 使用 Astro 构建</p>
+    <div class="footer-left">
+      <p>© {year} {COPYRIGHT_NAME} · 使用 Astro 构建</p>
+      <button id="support-open" class="support-link" type="button">♡ {SUPPORT.label}</button>
+    </div>
     <div class="social-links">
       {SOCIAL_LINKS.map((link) => (
         <a href={link.href} target="_blank" rel="noopener noreferrer">
@@ -16,6 +20,34 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<dialog id="support-dialog" class="support-dialog" aria-labelledby="support-title">
+  <form method="dialog" class="support-close-form">
+    <button class="support-close" type="submit" aria-label="关闭赞赏弹窗">×</button>
+  </form>
+  <h2 id="support-title">{SUPPORT.title}</h2>
+  <p class="support-note">{SUPPORT.note}</p>
+  <div class="support-codes">
+    <figure>
+      <img src={withBase(SUPPORT.wechat)} alt={SUPPORT.wechatLabel} loading="lazy" />
+      <figcaption>{SUPPORT.wechatLabel}</figcaption>
+    </figure>
+    <figure>
+      <img src={withBase(SUPPORT.alipay)} alt={SUPPORT.alipayLabel} loading="lazy" />
+      <figcaption>{SUPPORT.alipayLabel}</figcaption>
+    </figure>
+  </div>
+</dialog>
+
+<script>
+  const supportDialog = document.getElementById("support-dialog") as HTMLDialogElement | null;
+  const supportOpen = document.getElementById("support-open");
+  supportOpen?.addEventListener("click", () => supportDialog?.showModal());
+  supportDialog?.addEventListener("click", (event) => {
+    if (event.target === supportDialog) supportDialog.close();
+  });
+</script>
+
 <style>
   .site-footer { width:var(--page-max-width); max-width:calc(100% - 3rem); margin:0 auto; }
   .footer-inner {
@@ -23,7 +55,20 @@ const year = new Date().getFullYear();
     padding:1.5rem 0 2.5rem; border-top:1px solid var(--line);
     color:var(--muted); font-size:.75rem;
   }
+  .footer-left { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem 1rem; }
   p { margin:0; font-family:var(--font-family-mono); font-size:.6875rem; }
+  .support-link {
+    padding:.25rem .55rem;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:transparent;
+    color:var(--muted);
+    font-family:var(--font-family-text);
+    font-size:.6875rem;
+    cursor:pointer;
+    transition:color .15s ease,border-color .15s ease;
+  }
+  .support-link:hover { color:var(--a1); border-color:var(--a1); }
   .social-links { display:flex; gap:.35rem; }
   .social-links a {
     display:grid; width:1.75rem; height:1.75rem; place-items:center;
@@ -31,5 +76,40 @@ const year = new Date().getFullYear();
     transition:color .15s ease,border-color .15s ease;
   }
   .social-links a:hover { color:var(--a1); border-color:var(--line); }
+
+  .support-dialog {
+    width:min(680px, calc(100vw - 2rem));
+    max-width:calc(100vw - 2rem);
+    padding:1.5rem 1.6rem 1.7rem;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--bg);
+    color:var(--ink);
+    box-shadow:0 18px 60px rgba(26,28,30,.22);
+  }
+  .support-dialog::backdrop { background:rgba(26,28,30,.52); }
+  .support-close-form { margin:0; }
+  .support-close {
+    position:absolute; top:.55rem; right:.7rem;
+    display:grid; width:1.9rem; height:1.9rem; place-items:center;
+    border:1px solid transparent; border-radius:3px;
+    background:transparent; color:var(--muted); font-size:1.35rem; line-height:1;
+    cursor:pointer;
+  }
+  .support-close:hover { color:var(--a1); border-color:var(--line); }
+  .support-dialog h2 { margin:0; padding-right:2rem; font-family:var(--font-family-serif); font-size:1.25rem; font-weight:600; }
+  .support-note { margin:.5rem 0 1.15rem; color:var(--muted); font-size:.8125rem; line-height:1.7; }
+  .support-codes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+  .support-codes figure { margin:0; text-align:center; }
+  .support-codes img {
+    display:block; width:100%; aspect-ratio:1 / 1; object-fit:contain;
+    border:1px solid var(--line); background:#fff; padding:.45rem;
+  }
+  .support-codes figcaption { margin-top:.5rem; color:var(--ink2); font-family:var(--font-family-mono); font-size:.6875rem; }
   @media (max-width:900px) { .site-footer { max-width:calc(100% - 2rem); } }
+  @media (max-width:560px) {
+    .footer-inner { align-items:flex-start; }
+    .support-codes { grid-template-columns:1fr; }
+    .support-dialog { padding:1.25rem 1.1rem 1.3rem; }
+  }
 </style>

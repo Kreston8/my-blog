@@ -15,6 +15,17 @@ export const EMAIL_SUBSCRIBE = {
   note: "新一期周刊发到邮箱，可随时退订。",
 } as const;
 
+// 底部赞赏弹窗：微信与支付宝收款码图片，替换 public/support/ 下同名文件即可更新。
+export const SUPPORT = {
+  label: "赞赏",
+  title: "请我喝杯咖啡",
+  note: "觉得内容有用？扫码随意赞赏，感谢支持。",
+  wechat: "/support/wechat-qr.png",
+  wechatLabel: "微信收款码",
+  alipay: "/support/alipay-qr.png",
+  alipayLabel: "支付宝收款码",
+} as const;
+
 // 静态页面标题与概述：同时用于页面标题区域和 SEO description。
 export const PAGE_COPY = {
   weekly: {
