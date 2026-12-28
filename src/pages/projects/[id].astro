@@ -86,14 +86,14 @@ const related = PROJECTS.filter((p) => p.id !== project.id);
   .highlights { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
   .highlights li { color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; border: 1px solid var(--line); border-radius: 3px; padding: .05rem .45rem; }
   .hero { margin: 1.75rem 0 2rem; border: 1px solid var(--line); background: var(--bg2); }
-  .hero img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .hero img { display: block; width: 100%; height: auto; object-fit: contain; }
   .sections { display: grid; gap: 1.75rem; }
   .sections h2, .gallery-title, .legal h2 { margin: 0 0 .5rem; font-size: 1.0625rem; }
   .sections p, .legal p { margin: 0; color: var(--ink2); font-size: .9375rem; line-height: 1.8; }
   .gallery { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
   .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .gallery figure { margin: 0; }
-  .gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); }
+  .gallery img { display: block; width: 100%; height: auto; object-fit: contain; background: var(--bg2); border: 1px solid var(--line); }
   .gallery figcaption { margin-top: .4rem; color: var(--muted); font-size: .75rem; line-height: 1.5; }
   .legal { margin-top: 2.25rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); background: var(--bg2); }
   .legal p { font-size: .8125rem; line-height: 1.75; color: var(--muted); }
