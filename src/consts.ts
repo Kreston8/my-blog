@@ -4,13 +4,15 @@ export const SITE_DESCRIPTION = "数据库与运维，顺便做点小工具。";
 export const SITE_URL = "https://kreston8.xyz";
 export const COPYRIGHT_NAME = "唐浩";
 export const WEEKLY_TITLE = "唐浩的周刊";
-// 邮箱订阅：follow.it 的 follow 链接；enabled=false 或 url 为空时不渲染入口。
-// 注意：链接必须从站内点击，follow.it 才能识别来源，所以不要加 noreferrer。
+// 邮箱订阅：follow.it 订阅表单；enabled=false 或 action 为空时不渲染入口。
 export const EMAIL_SUBSCRIBE = {
-  enabled: false,
-  url: "",
+  enabled: true,
+  action:
+    "https://api.follow.it/subscription-form/j1.eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoiazEifQ..Rli8p-p3IaD4wiUg.NN8shfRkgAmcoaYEljr5mgWLLgqcRBUhy4smgz4OxN67K495-esK-hkn39m1k89bOXcUXAzEogeAxpjI.dNdRC0bnk9adi9OjKnAb-Q/8",
   label: "邮箱订阅",
-  note: "新一期周刊发到邮箱，由 follow.it 代发，可随时退订。",
+  placeholder: "你的邮箱地址",
+  submitLabel: "订阅周刊",
+  note: "新一期周刊发到邮箱，可随时退订。",
 } as const;
 
 // 静态页面标题与概述：同时用于页面标题区域和 SEO description。

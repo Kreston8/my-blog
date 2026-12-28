@@ -27,10 +27,7 @@ const items = [...issue.data.items].sort((a, b) => {
     <header class="weekly-head">
       <nav aria-label="面包屑" class="weekly-nav">
         <span class="weekly-nav-crumb"><a href={withBase("/weekly/")}>{PAGE_COPY.weekly.title}</a><span>/</span><span>第 {issue.data.issue} 期</span></span>
-        <span class="weekly-nav-actions">
-          <RssSubscribe compact />
-          <EmailSubscribe compact />
-        </span>
+        <RssSubscribe compact />
       </nav>
       <p class="weekly-kicker">第&nbsp;{issue.data.issue}&nbsp;期 · <FormattedDate date={issue.data.pubDate} /></p>
       <h1>{issue.data.title}</h1>
@@ -65,12 +62,17 @@ const items = [...issue.data.items].sort((a, b) => {
 
     <div class="prose content-prose weekly-body"><Content /></div>
 
+    <section class="weekly-subscribe-box" aria-label="订阅周刊">
+      <div class="weekly-subscribe-head">
+        <h2>订阅 {PAGE_COPY.weekly.title}</h2>
+        <RssSubscribe />
+      </div>
+      <EmailSubscribe />
+    </section>
+
     <footer class="weekly-foot">
       <a href={withBase("/weekly/")}>← 全部周刊</a>
-      <span class="weekly-foot-actions">
-        <RssSubscribe />
-        <EmailSubscribe />
-      </span>
+      <a href={withBase("/blog/")}>看文章 →</a>
     </footer>
   </article>
 </SiteLayout>
@@ -116,6 +118,10 @@ const items = [...issue.data.items].sort((a, b) => {
   .weekly-items li a:hover .weekly-item-title { color: var(--a1); }
   .weekly-item-note { display: block; margin-top: .1rem; color: var(--ink2); font-size: .8125rem; line-height: 1.65; }
 
+  .weekly-subscribe-box { margin: 2.5rem 0 0; padding: 1.2rem 1.35rem; border: 1px solid var(--line); background: var(--bg2); display: grid; gap: .85rem; }
+  .weekly-subscribe-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; flex-wrap: wrap; }
+  .weekly-subscribe-head h2 { margin: 0; font-size: 1rem; }
+  .weekly-subscribe-box :global(.email-subscribe) { max-width: 360px; }
   .weekly-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
   .weekly-foot-actions { display: inline-flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
 

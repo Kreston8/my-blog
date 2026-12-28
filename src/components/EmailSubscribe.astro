@@ -1,57 +1,84 @@
 ---
 import { EMAIL_SUBSCRIBE } from "../consts";
 
-interface Props {
-  compact?: boolean;
-}
-
-const { compact = false } = Astro.props;
-const visible = EMAIL_SUBSCRIBE.enabled && EMAIL_SUBSCRIBE.url.length > 0;
+const visible = EMAIL_SUBSCRIBE.enabled && EMAIL_SUBSCRIBE.action.length > 0;
 ---
 
 {visible && (
-  <a
-    class:list={["email-subscribe", { compact }]}
-    href={EMAIL_SUBSCRIBE.url}
-    target="_blank"
-    rel="noopener"
-    title={`${EMAIL_SUBSCRIBE.label} · ${EMAIL_SUBSCRIBE.note}`}
-  >
-    <span class="email-badge" aria-hidden="true">
-      <svg viewBox="0 0 16 16" width="12" height="12"><rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m2.2 4.4 5.8 4.4 5.8-4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      MAIL
-    </span>
-    <span class="email-label">{EMAIL_SUBSCRIBE.label}</span>
-  </a>
+  <form class="email-subscribe" action={EMAIL_SUBSCRIBE.action} method="post" target="_blank">
+    <label class="email-label" for="followit-email">{EMAIL_SUBSCRIBE.label}</label>
+    <div class="email-row">
+      <input
+        id="followit-email"
+        type="email"
+        name="email"
+        required
+        placeholder={EMAIL_SUBSCRIBE.placeholder}
+        autocomplete="email"
+        spellcheck="false"
+      />
+      <button type="submit">{EMAIL_SUBSCRIBE.submitLabel}</button>
+    </div>
+    <p class="email-note">
+      {EMAIL_SUBSCRIBE.note}
+      <a href="https://follow.it" target="_blank" rel="noopener">Powered by follow.it</a>
+    </p>
+  </form>
 )}
 
 <style>
   .email-subscribe {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    padding: .3rem .6rem .3rem .35rem;
+    display: grid;
+    gap: .35rem;
+    width: 100%;
+  }
+  .email-label {
+    color: var(--ink);
+    font-family: var(--font-family-mono);
+    font-size: .6875rem;
+    letter-spacing: .04em;
+  }
+  .email-row {
+    display: flex;
+    gap: .35rem;
+    min-width: 0;
+  }
+  .email-row input {
+    flex: 1;
+    min-width: 0;
+    height: 2rem;
+    padding: 0 .55rem;
     border: 1px solid var(--line);
     border-radius: 3px;
-    background: var(--card);
+    background: var(--bg);
     color: var(--ink);
-    font-size: .75rem;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color .15s ease, border-color .15s ease;
+    font-family: var(--font-family-text);
+    font-size: .8125rem;
   }
-  .email-subscribe:hover { color: var(--a1); border-color: var(--a1); text-decoration: none; }
-  .email-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: .25rem;
-    padding: .1rem .35rem;
+  .email-row input::placeholder { color: var(--muted); opacity: 1; }
+  .email-row input:focus { outline: none; border-color: var(--a1); }
+  .email-row button {
+    flex: 0 0 auto;
+    height: 2rem;
+    padding: 0 .7rem;
     border: 1px solid var(--a1);
-    border-radius: 2px;
-    color: var(--a1);
-    font-family: var(--font-family-mono);
-    font-size: .625rem;
-    letter-spacing: .06em;
+    border-radius: 3px;
+    background: var(--a1);
+    color: var(--bg);
+    font-family: var(--font-family-text);
+    font-size: .75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
   }
-  .email-subscribe.compact .email-label { display: none; }
+  .email-row button:hover { background: #8f3216; border-color: #8f3216; }
+  .email-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .6875rem;
+    line-height: 1.6;
+  }
+  .email-note a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); }
+  .email-note a:hover { color: var(--a1); }
 </style>
