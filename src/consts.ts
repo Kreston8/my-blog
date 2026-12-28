@@ -6,6 +6,11 @@ export const COPYRIGHT_NAME = "柯士栋";
 
 // 静态页面标题与概述：同时用于页面标题区域和 SEO description。
 export const PAGE_COPY = {
+  weekly: {
+    title: "周刊",
+    description: "每周一份清单：做了什么、读了什么、有什么值得留下。",
+    descriptionItalic: false,
+  },
   blog: {
     title: "文章",
     description: "按时间浏览全部文章。",
@@ -41,6 +46,7 @@ export const PAGE_COPY = {
 // Header 导航入口。
 export const NAV_LINKS = [
   { href: "/", label: "首页" },
+  { href: "/weekly", label: "周刊" },
   { href: "/blog", label: "文章" },
   { href: "/friends", label: "友链" },
   { href: "/about", label: "关于" },

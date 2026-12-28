@@ -11,6 +11,7 @@
 ## 功能
 
 - Markdown/MDX、代码高亮、一键复制和可选文章头图
+- 周刊与文章两条内容线（/weekly/ 与 /blog/），各有列表、标签与详情页
 - 专题、标签、年份归档、友链和 About 页面
 - 零依赖静态文章搜索，支持标题、摘要和标签
 - 明暗主题、响应式移动端导航和键盘焦点样式
@@ -89,9 +90,32 @@ heroImage: ./cover.png
 
 `title`、`description` 和 `pubDate` 必填，其余字段可选。无 `heroImage` 时不会出现破损图片或空的社交图片元信息。
 
+### 周刊
+
+周刊放在 `src/content/weekly/`，每期一个 md。和「文章」并列，是站点的第二条内容线：
+
+```yaml
+---
+title: 小灵岛的通知岛上了 Android
+issue: 1                  # 期号
+pubDate: 2026-12-28
+description: 第 1 期：……
+tags: [周刊, 数据库]
+items:                    # 本期条目，按日期倒序展示
+  - date: 2026-12-28
+    tag: 项目
+    title: 小灵岛（xiaoldao）
+    url: https://xiaoldao.kreston8.xyz/
+    note: 一句话说明
+---
+```
+
+会生成 `/weekly/`（列表，按期号倒序）、`/weekly/<id>/`（详情）、`/weekly/tags/<tag>/`（标签）。
+`/blog/` 仍是文章；导航栏里「周刊」「文章」并排。
+
 ## 搜索
 
-搜索索引在构建时生成，仅包含 `src/content/blog/` 中文章的标题、摘要和标签，不会收录正文。索引会在首次打开搜索时由浏览器加载，不依赖服务端或第三方搜索服务。
+搜索索引在构建时生成，包含 `src/content/blog/` 的文章和 `src/content/weekly/` 的周刊（标题、摘要、标签），不会收录正文。索引会在首次打开搜索时由浏览器加载，不依赖服务端或第三方搜索服务。
 
 点击 Header 中的搜索图标，或按 `Ctrl/Command + K`、`/` 打开搜索；使用 `↑`、`↓` 选择结果，按 `Enter` 打开。通过 `src/consts.ts` 中的 `SEARCH.enabled` 控制入口，通过 `SEARCH.maxResults` 设置最多显示的结果数。
 

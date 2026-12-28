@@ -21,6 +21,31 @@ const blog = defineCollection({
     }),
 });
 
+// 周刊：每期一个 md，期号 + 日期 + 一组条目（标题、链接、一句话说明）。
+// 与「文章」并列，是站点的第二条内容线。
+const weekly = defineCollection({
+  loader: glob({ base: "./src/content/weekly", pattern: "**/*.{md,mdx}" }),
+  schema: z.object({
+    title: z.string(),
+    issue: z.number().int().positive(),
+    pubDate: z.coerce.date(),
+    description: z.string().optional(),
+    tags: z.array(z.string()).optional(),
+    items: z
+      .array(
+        z.object({
+          date: z.coerce.date().optional(),
+          title: z.string(),
+          url: z.string(),
+          note: z.string().optional(),
+          tag: z.string().optional(),
+        }),
+      )
+      .default([]),
+    enableComments: z.boolean().optional(),
+  }),
+});
+
 const about = defineCollection({
   loader: glob({ base: "./src/content/about", pattern: "**/*.md" }),
   schema: z.object({
@@ -29,4 +54,4 @@ const about = defineCollection({
   }),
 });
 
-export const collections = { blog, about };
+export const collections = { blog, weekly, about };

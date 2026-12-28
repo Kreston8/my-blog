@@ -21,8 +21,8 @@ const { title, description, image, type = 'website' } = Astro.props;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151819" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7fb" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0b0f" />
 <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 <link
@@ -54,12 +54,9 @@ const { title, description, image, type = 'website' } = Astro.props;
 	}
 </script>
 
-<!-- Webfont -->
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link
-	rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css"
-/>
+<!-- System sans carries the text, the same as the home page. No webfont download:
+     the previous LXGW WenKai serif was the main reason the blog read as a
+     different site from kreston8.xyz. -->
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

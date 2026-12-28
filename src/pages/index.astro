@@ -1,3 +1,30 @@
+---
+import { getCollection } from "astro:content";
+
+// 首页内容区块接真实数据：周刊 + 文章两条内容线。
+const posts = (await getCollection("blog"))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 5)
+  .map((post) => ({
+    href: `/blog/${post.id}/`,
+    title: post.data.title,
+    tag: post.data.tags?.[0] ?? post.data.collection ?? "文章",
+    date: post.data.pubDate,
+  }));
+const postCount = (await getCollection("blog")).length;
+
+const weeklyIssues = (await getCollection("weekly"))
+  .sort((a, b) => b.data.issue - a.data.issue)
+  .slice(0, 3)
+  .map((issue) => ({
+    href: `/weekly/${issue.id}/`,
+    no: issue.data.issue,
+    title: issue.data.title,
+    date: issue.data.pubDate,
+    count: issue.data.items.length,
+  }));
+const weeklyCount = (await getCollection("weekly")).length;
+---
 <!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
@@ -142,6 +169,7 @@ h1 span{background:linear-gradient(120deg,var(--a1),var(--a2) 70%);-webkit-backg
   border-radius:14px;padding:16px 20px;transition:.2s}
 .post:hover{border-color:color-mix(in srgb,var(--a1) 45%,var(--line));transform:translateX(2px)}
 .post .t{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.weekly-inline-no{color:var(--a1);font:700 12px var(--mono);letter-spacing:-.02em;margin-right:9px;white-space:nowrap}
 .post .tag{margin-left:auto;font:600 11px var(--mono);color:var(--a1);background:var(--bg2);
   border:1px solid var(--line2);border-radius:999px;padding:4px 10px;flex:0 0 auto}
 
@@ -204,7 +232,7 @@ footer .dot{width:4px;height:4px;border-radius:50%;background:var(--muted);opaci
 
 <div class="nav"><div class="navbar">
   <div class="brand"><i></i>Kreston8</div>
-  <nav class="links"><a href="#home" class="on">首页</a><a href="#projects">项目</a><a href="#toolbox">工具箱</a><a href="#links">链接</a><a href="#posts">文章</a><a href="#about">关于</a><a href="/blog/">博客</a></nav>
+  <nav class="links"><a href="#home" class="on">首页</a><a href="#projects">项目</a><a href="#toolbox">工具箱</a><a href="#links">链接</a><a href="#weekly">周刊</a><a href="#posts">文章</a><a href="#about">关于</a></nav>
   <button class="theme" id="theme" aria-label="切换主题">☾</button>
 </div></div>
 
@@ -242,9 +270,24 @@ footer .dot{width:4px;height:4px;border-radius:50%;background:var(--muted);opaci
       <p>值得读、值得订阅的。</p></div><div class="tiles"><a class="tile" href="https://use-the-index-luke.com/" target="_blank" rel="noopener" title="索引与执行计划的免费书，讲「为什么慢」讲得最透。"><span class="ico plain"><img src="/icons/use_the_index_luke_com.ico" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">Use The Index, Luke</span><span class="dm">use-the-index-luke.com</span></span><span class="star-dot"></span><span class="tip">索引与执行计划的免费书，讲「为什么慢」讲得最透。</span></a><a class="tile" href="https://www.percona.com/blog/" target="_blank" rel="noopener" title="MySQL 版本升级、参数、复制的实战坑，更新稳定。"><span class="ico plain"><img src="/icons/percona_com.png" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">Percona Blog</span><span class="dm">percona.com</span></span><span class="tip">MySQL 版本升级、参数、复制的实战坑，更新稳定。</span></a><a class="tile" href="https://dev.mysql.com/blog-archive/" target="_blank" rel="noopener" title="新版本特性与行为变更的一手来源。"><span class="ico plain"><img src="/icons/dev_mysql_com.png" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">MySQL Server Blog（官方）</span><span class="dm">dev.mysql.com</span></span><span class="tip">新版本特性与行为变更的一手来源。</span></a><a class="tile" href="https://planet.mysql.com/" target="_blank" rel="noopener" title="聚合各路 MySQL 作者的更新，省得一个个订。"><span class="ico plain"><img src="/icons/planet_mysql_com.ico" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">Planet MySQL</span><span class="dm">planet.mysql.com</span></span><span class="tip">聚合各路 MySQL 作者的更新，省得一个个订。</span></a><a class="tile" href="https://www.cybertec-postgresql.com/en/blog/" target="_blank" rel="noopener" title="PG 内核向文章，讲 MVCC/vacuum 很清楚。"><span class="ico plain"><img src="/icons/cybertec_postgresql_com.png" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">Cybertec · PostgreSQL</span><span class="dm">cybertec-postgresql.com</span></span><span class="tip">PG 内核向文章，讲 MVCC/vacuum 很清楚。</span></a><a class="tile" href="https://www.vividcortex.com/blog" target="_blank" rel="noopener" title="性能方法论，讲「怎么量」比讲参数有用。"><span class="ico plain"><img src="/icons/vividcortex_com.ico" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">Baron Schwartz（VividCortex 博客）</span><span class="dm">vividcortex.com</span></span><span class="tip">性能方法论，讲「怎么量」比讲参数有用。</span></a><a class="tile" href="http://highscalability.com/" target="_blank" rel="noopener" title="架构案例集，面试聊容量评估能借它的框架。"><span class="ico plain"><img src="/icons/highscalability_com.ico" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">High Scalability</span><span class="dm">highscalability.com</span></span><span class="tip">架构案例集，面试聊容量评估能借它的框架。</span></a><a class="tile" href="https://db-engines.com/en/" target="_blank" rel="noopener" title="数据库流行度与趋势，做选型对比时的客观依据。"><span class="ico plain"><img src="/icons/db_engines_com.png" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">DB-Engines</span><span class="dm">db-engines.com</span></span><span class="tip">数据库流行度与趋势，做选型对比时的客观依据。</span></a><a class="tile" href="https://github.com/shlomi-noach/awesome-mysql" target="_blank" rel="noopener" title="工具/资源清单，找冷门工具很快。"><span class="ico plain"><img src="/icons/github_com_shlomi_noach.png" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">Awesome MySQL（GitHub）</span><span class="dm">github.com</span></span><span class="tip">工具/资源清单，找冷门工具很快。</span></a><a class="tile" href="https://github.com/pingcap/awesome-database-learning" target="_blank" rel="noopener" title="数据库学习路线与课程，补理论基础用。"><span class="ico plain"><img src="/icons/github_com_pingcap.png" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">Awesome Database Learning</span><span class="dm">github.com</span></span><span class="tip">数据库学习路线与课程，补理论基础用。</span></a><a class="tile" href="https://db-book.com/" target="_blank" rel="noopener" title="教材级基础，面试问「为什么用 B+ 树」时能讲透。"><span class="ico plain"><img src="/icons/db_book_com.ico" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">《数据库系统概念》配套站点</span><span class="dm">db-book.com</span></span><span class="tip">教材级基础，面试问「为什么用 B+ 树」时能讲透。</span></a><a class="tile" href="https://www.sqlstyle.guide/" target="_blank" rel="noopener" title="SQL 书写规范，写文档和评审时直接引用。"><span class="ico plain"><img src="/icons/sqlstyle_guide.ico" alt="" loading="lazy" decoding="async"></span><span class="tt"><span class="nm">SQL Style Guide</span><span class="dm">sqlstyle.guide</span></span><span class="tip">SQL 书写规范，写文档和评审时直接引用。</span></a></div></div>
   </section>
 
+  <section class="sec" id="weekly">
+    <div class="sec-h"><h2>周刊</h2><span class="n">{weeklyCount} 期</span><a class="more" href="/weekly/">全部周刊 ↗</a></div>
+    <div class="posts">{weeklyIssues.map((issue) => (
+      <a class="post rv" href={issue.href}>
+        <span class="t"><span class="weekly-inline-no">第&nbsp;{issue.no}&nbsp;期</span>{issue.title}</span>
+        <span class="tag">{issue.count} 条</span>
+      </a>
+    ))}</div>
+  </section>
+
   <section class="sec" id="posts">
-    <div class="sec-h"><h2>文章</h2><span class="n">进行中</span><a class="more" href="/blog/">全部文章 ↗</a></div>
-    <div class="posts"><a class="post rv" href="#"><span class="t">三个容器量出 RTO：一次 MySQL 主从切换演练</span><span class="tag">演练</span></a><a class="post rv" href="#"><span class="t">误删 100 行之后：用全备 + binlog 把数据捞回来</span><span class="tag">备份</span></a><a class="post rv" href="#"><span class="t">半同步到底能不能零丢失？我故意做了一次降级实验</span><span class="tag">复制</span></a></div>
+    <div class="sec-h"><h2>文章</h2><span class="n">{postCount} 篇</span><a class="more" href="/blog/">全部文章 ↗</a></div>
+    <div class="posts">{posts.map((post) => (
+      <a class="post rv" href={post.href}>
+        <span class="t">{post.title}</span>
+        <span class="tag">{post.tag}</span>
+      </a>
+    ))}</div>
   </section>
 
   <section class="sec" id="about">

@@ -1,0 +1,120 @@
+---
+import { getCollection, render } from "astro:content";
+import FormattedDate from "../../components/FormattedDate.astro";
+import { SITE_TITLE } from "../../consts";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { taxonomySlug } from "../../utils/content";
+import { withBase } from "../../utils/withBase";
+
+export async function getStaticPaths() {
+  const issues = await getCollection("weekly");
+  return issues.map((issue) => ({ params: { slug: issue.id }, props: { issue } }));
+}
+
+const { issue } = Astro.props;
+const { Content } = await render(issue);
+const items = [...issue.data.items].sort((a, b) => {
+  const at = a.date ? a.date.valueOf() : 0;
+  const bt = b.date ? b.date.valueOf() : 0;
+  return bt - at;
+});
+---
+
+<SiteLayout title={`第 ${issue.data.issue} 期 · ${issue.data.title} | ${SITE_TITLE}`} description={issue.data.description ?? issue.data.title} type="article">
+  <article class="weekly-article">
+    <header class="weekly-head">
+      <nav aria-label="面包屑"><a href={withBase("/weekly/")}>周刊</a><span>/</span><span>第&nbsp;{issue.data.issue}&nbsp;期</span></nav>
+      <p class="weekly-kicker">第&nbsp;{issue.data.issue}&nbsp;期 · <FormattedDate date={issue.data.pubDate} /></p>
+      <h1>{issue.data.title}</h1>
+      {issue.data.description && <p class="weekly-lead">{issue.data.description}</p>}
+      {(issue.data.tags ?? []).length > 0 && (
+        <div class="weekly-tags">
+          {(issue.data.tags ?? []).map((tag) => (
+            <a href={withBase(`/weekly/tags/${taxonomySlug(tag)}/`)}>#{tag}</a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    {items.length > 0 && (
+      <section class="weekly-items" aria-label="本期条目">
+        <h2>本期条目</h2>
+        <ol>
+          {items.map((item) => (
+            <li>
+              <a href={item.url.startsWith("http") ? item.url : withBase(item.url)} target={item.url.startsWith("http") ? "_blank" : undefined} rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}>
+                <span class="weekly-item-head">
+                  {item.tag && <span class="weekly-item-tag">{item.tag}</span>}
+                  <span class="weekly-item-title">{item.title}</span>
+                </span>
+                {item.note && <span class="weekly-item-note">{item.note}</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    <div class="prose content-prose weekly-body"><Content /></div>
+
+    <footer class="weekly-foot">
+      <a href={withBase("/weekly/")}>← 全部周刊</a>
+      <a href={withBase("/blog/")}>看文章 →</a>
+    </footer>
+  </article>
+</SiteLayout>
+
+<style>
+  .weekly-article { width: var(--reading-max-width); max-width: 100%; margin: 0 auto; }
+
+  .weekly-head { margin-bottom: 1.75rem; }
+  .weekly-head nav { display: flex; gap: .4rem; margin-bottom: .55rem; color: var(--text-muted); font-size: var(--text-xs); }
+  .weekly-head nav a { color: var(--text-muted); text-decoration: none; }
+  .weekly-head nav a:hover { color: var(--a1); }
+  .weekly-kicker { margin: 0; color: var(--a1); font: 600 var(--text-xs) var(--mono); letter-spacing: .04em; }
+  .weekly-head h1 { margin: .45rem 0 0; font-size: clamp(26px, 3.6vw, 34px); font-weight: 800; line-height: 1.25; letter-spacing: -.03em; overflow-wrap: anywhere; }
+  .weekly-lead { margin: .7rem 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.65; }
+  .weekly-tags { display: flex; flex-wrap: wrap; gap: .35rem .45rem; margin-top: .8rem; }
+  .weekly-tags a {
+    color: var(--text-muted); font: 600 11px var(--mono); text-decoration: none;
+    background: var(--bg2); border: 1px solid var(--line2); border-radius: 999px; padding: 3px 9px;
+  }
+  .weekly-tags a:hover { color: var(--a1); border-color: var(--a1); }
+
+  .weekly-items {
+    margin: 0 0 1.75rem;
+    padding: 18px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .weekly-items h2 { margin: 0 0 .75rem; font-size: .9375rem; font-weight: 700; }
+  .weekly-items ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: weekly-item; }
+  .weekly-items li { counter-increment: weekly-item; }
+  .weekly-items li a {
+    display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px;
+    padding: 10px 12px; border-radius: 10px; text-decoration: none;
+    background: var(--bg2); border: 1px solid transparent;
+    transition: border-color .16s ease, background-color .16s ease;
+  }
+  .weekly-items li a::before {
+    content: counter(weekly-item, decimal-leading-zero);
+    grid-row: 1 / span 2;
+    color: var(--text-muted); font: 500 var(--text-xs)/1.5 var(--mono);
+  }
+  .weekly-items li a:hover { border-color: color-mix(in srgb, var(--a1) 45%, var(--line)); }
+  .weekly-item-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .weekly-item-tag {
+    flex: 0 0 auto; color: var(--a1); font: 600 10.5px var(--mono);
+    background: color-mix(in srgb, var(--a1) 12%, transparent); border-radius: 999px; padding: 2px 8px;
+  }
+  .weekly-item-title { color: var(--text-primary); font-size: var(--text-sm); font-weight: 700; line-height: 1.5; }
+  .weekly-items li a:hover .weekly-item-title { color: var(--a1); }
+  .weekly-item-note { display: block; margin-top: 2px; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.6; }
+
+  .weekly-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: var(--text-sm); }
+
+  @media (max-width: 560px) {
+    .weekly-items { padding: 14px 14px; }
+  }
+</style>
