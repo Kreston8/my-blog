@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import EmailSubscribe from "../../components/EmailSubscribe.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import RssSubscribe from "../../components/RssSubscribe.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
@@ -26,7 +27,10 @@ const items = [...issue.data.items].sort((a, b) => {
     <header class="weekly-head">
       <nav aria-label="面包屑" class="weekly-nav">
         <span class="weekly-nav-crumb"><a href={withBase("/weekly/")}>{PAGE_COPY.weekly.title}</a><span>/</span><span>第 {issue.data.issue} 期</span></span>
-        <RssSubscribe compact />
+        <span class="weekly-nav-actions">
+          <RssSubscribe compact />
+          <EmailSubscribe compact />
+        </span>
       </nav>
       <p class="weekly-kicker">第&nbsp;{issue.data.issue}&nbsp;期 · <FormattedDate date={issue.data.pubDate} /></p>
       <h1>{issue.data.title}</h1>
@@ -63,7 +67,10 @@ const items = [...issue.data.items].sort((a, b) => {
 
     <footer class="weekly-foot">
       <a href={withBase("/weekly/")}>← 全部周刊</a>
-      <RssSubscribe />
+      <span class="weekly-foot-actions">
+        <RssSubscribe />
+        <EmailSubscribe />
+      </span>
     </footer>
   </article>
 </SiteLayout>
@@ -74,6 +81,7 @@ const items = [...issue.data.items].sort((a, b) => {
   .weekly-head { margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
   .weekly-nav { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; color: var(--muted); font-size: .75rem; }
   .weekly-nav-crumb { display: flex; gap: .4rem; }
+  .weekly-nav-actions { display: inline-flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
   .weekly-nav a { color: var(--muted); }
   .weekly-nav a:hover { color: var(--a1); }
   .weekly-kicker { margin: 0; color: var(--a1); font-family: var(--font-family-mono); font-size: .6875rem; letter-spacing: .06em; }
@@ -109,6 +117,7 @@ const items = [...issue.data.items].sort((a, b) => {
   .weekly-item-note { display: block; margin-top: .1rem; color: var(--ink2); font-size: .8125rem; line-height: 1.65; }
 
   .weekly-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
+  .weekly-foot-actions { display: inline-flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
 
   @media (max-width: 560px) {
     .weekly-items li a { gap: .6rem; }

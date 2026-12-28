@@ -1,9 +1,10 @@
 ---
 import { getCollection } from "astro:content";
+import EmailSubscribe from "../../components/EmailSubscribe.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import RssSubscribe from "../../components/RssSubscribe.astro";
-import { PAGE_COPY, SITE_TITLE } from "../../consts";
+import { EMAIL_SUBSCRIBE, PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { withBase } from "../../utils/withBase";
 
@@ -17,7 +18,10 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
 
 <SiteLayout title={`${PAGE_COPY.weekly.title} | ${SITE_TITLE}`} description={PAGE_COPY.weekly.description}>
   <PageHeader title={PAGE_COPY.weekly.title} description={PAGE_COPY.weekly.description} meta={`${issues.length} 期`} description-action>
-    <RssSubscribe slot="description-action" />
+    <div slot="description-action" class="weekly-actions">
+      <RssSubscribe />
+      <EmailSubscribe />
+    </div>
   </PageHeader>
 
   <div class="weekly-layout">
@@ -57,8 +61,12 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     <aside class="weekly-sidebar">
       <section class="weekly-panel">
         <h2 class="weekly-panel-title">订阅</h2>
-        <RssSubscribe />
+        <div class="weekly-subscribe">
+          <RssSubscribe />
+          <EmailSubscribe />
+        </div>
         <p class="weekly-panel-note">只推送周刊新期，不含文章。</p>
+        {EMAIL_SUBSCRIBE.enabled && <p class="weekly-panel-note">{EMAIL_SUBSCRIBE.note}</p>}
       </section>
       {tags.length > 0 && (
         <section class="weekly-panel">
@@ -85,6 +93,8 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     gap: 2.5rem;
     align-items: start;
   }
+  .weekly-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+  .weekly-subscribe { display: flex; flex-wrap: wrap; gap: .4rem; }
   .weekly-empty {
     margin: 0;
     padding: 2.5rem 0;
