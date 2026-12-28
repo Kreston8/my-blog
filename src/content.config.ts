@@ -30,6 +30,7 @@ const weekly = defineCollection({
     issue: z.number().int().positive(),
     pubDate: z.coerce.date(),
     description: z.string().optional(),
+    cover: z.string().optional(),
     tags: z.array(z.string()).optional(),
     items: z
       .array(

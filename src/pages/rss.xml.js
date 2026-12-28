@@ -1,29 +1,23 @@
 import { getCollection } from "astro:content";
 import rss from "@astrojs/rss";
-import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { PAGE_COPY, WEEKLY_TITLE } from "../consts";
+
+const WEEKLY_SITE = new URL("/weekly/", "https://kreston8.xyz");
 
 export async function GET(context) {
-  const posts = await getCollection("blog");
-  const issues = await getCollection("weekly");
+  const issues = (await getCollection("weekly")).sort(
+    (a, b) => b.data.issue - a.data.issue,
+  );
 
-  const items = [
-    ...posts.map((post) => ({
-      ...post.data,
-      link: `/blog/${post.id}/`,
-      pubDate: post.data.pubDate,
-    })),
-    ...issues.map((issue) => ({
+  return rss({
+    title: WEEKLY_TITLE,
+    description: PAGE_COPY.weekly.description,
+    site: WEEKLY_SITE,
+    items: issues.map((issue) => ({
       title: `第 ${issue.data.issue} 期 · ${issue.data.title}`,
       description: issue.data.description ?? issue.data.title,
       pubDate: issue.data.pubDate,
       link: `/weekly/${issue.id}/`,
     })),
-  ].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
-
-  return rss({
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    site: context.site,
-    items,
   });
 }

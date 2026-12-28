@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { NAV_LINKS, PROJECTS, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { NAV_LINKS, PAGE_COPY, PROJECTS, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { withBase } from "../utils/withBase";
 
 const posts = (await getCollection("blog"))
@@ -53,7 +53,7 @@ const sections = NAV_LINKS.filter((link) => link.href !== "/");
   <div class="columns">
     <section class="column">
       <header>
-        <h2>周刊</h2>
+        <h2>{PAGE_COPY.weekly.title}</h2>
         <a class="more" href={withBase("/weekly/")}>全部 {counts.weekly} 期 ↗</a>
       </header>
       {issues.length === 0 ? (

@@ -1,13 +1,14 @@
 // 站点基础信息：用于 Header、SEO、RSS、sitemap 与页脚。
-export const SITE_TITLE = "唐浩的博客";
-export const SITE_DESCRIPTION = "写代码，也写生活。士之栋梁，始于足下。";
+export const SITE_TITLE = "Kreston8";
+export const SITE_DESCRIPTION = "数据库与运维，顺便做点小工具。";
 export const SITE_URL = "https://kreston8.xyz";
 export const COPYRIGHT_NAME = "唐浩";
+export const WEEKLY_TITLE = "唐浩的周刊";
 
 // 静态页面标题与概述：同时用于页面标题区域和 SEO description。
 export const PAGE_COPY = {
   weekly: {
-    title: "周刊",
+    title: "唐浩的周刊",
     description: "每周一份清单：做了什么、读了什么、有什么值得留下。",
     descriptionItalic: false,
   },
@@ -18,7 +19,7 @@ export const PAGE_COPY = {
   },
   projects: {
     title: "项目",
-    description: "做过的事，落成能跑的东西：集群、脚本、检查清单、演练报告。",
+    description: "做过的事，落成能跑的东西：通知岛、桌面宠物、数据库实验与工具。",
     descriptionItalic: false,
   },
   toolbox: {
@@ -70,50 +71,56 @@ export const NAV_LINKS = [
   { href: "/about", label: "关于" },
 ] as const;
 
-// 项目与技能：从首页搬到 /projects 页，内容不变。
+// 项目与技能：从首页搬到 /projects 页，封面与摘要用于卡片展示。
 export interface Project {
   title: string;
-  summary: string;
+  excerpt: string;
+  cover: string;
   repo: string;
   repoLabel: string;
-  metrics: { label: string; value: string }[];
   chips: string[];
 }
 
 export const PROJECTS: Project[] = [
   {
-    title: "MySQL 主从高可用实验",
-    summary: "一主两从 GTID + 半同步，故障注入与手动切换演练，附切换检查清单与演练报告。",
-    repo: "https://github.com/Kreston8/mysql-ha-lab",
-    repoLabel: "mysql-ha-lab",
-    metrics: [
-      { label: "RTO", value: "— s" },
-      { label: "报错窗口", value: "— s" },
-      { label: "一致性", value: "— 表" },
-    ],
-    chips: ["MySQL 8.0", "GTID", "半同步", "Docker"],
+    title: "小灵岛 · 通知岛",
+    excerpt: "Android 顶部通知胶囊，为微信、取件码、外卖、闹钟和音乐弹开。纯 Java，两个 overlay 窗口，没有 WebView。",
+    cover: "/projects/xiaoldao.svg",
+    repo: "https://github.com/Kreston8/xiaoldao",
+    repoLabel: "xiaoldao",
+    chips: ["Android", "Java", "Overlay"],
   },
   {
-    title: "Oracle → MySQL 迁移校验",
-    summary: "ora2pg 结构迁移 + 类型映射 + 行数与分片校验和双向比对。",
-    repo: "https://github.com/Kreston8/oracle2mysql-migration-check",
-    repoLabel: "oracle2mysql-migration-check",
-    metrics: [
-      { label: "迁移表", value: "— 张" },
-      { label: "改造点", value: "— 条" },
-    ],
-    chips: ["ora2pg", "兼容性", "校验和"],
+    title: "Fly Island",
+    excerpt: "Windows 轻量灵动岛：追踪 AI Agent 会话、处理审批，顺带收消息提醒、歌词、剪贴板与待办。",
+    cover: "/projects/fly-island.svg",
+    repo: "https://github.com/Kreston8/fly-island",
+    repoLabel: "fly-island",
+    chips: ["TypeScript", "Windows", "灵动岛"],
   },
   {
-    title: "压测与慢 SQL 治理",
-    summary: "sysbench 造基线 → 慢日志定位 → 索引与 SQL 改写 → 复测对比。",
-    repo: "https://github.com/Kreston8/mysql-bench-report",
-    repoLabel: "mysql-bench-report",
-    metrics: [
-      { label: "QPS", value: "— → —" },
-      { label: "P95", value: "— ms" },
-    ],
-    chips: ["sysbench", "EXPLAIN"],
+    title: "islandcn",
+    excerpt: "面向 React 的开源灵动岛组件，按 shadcn 的方式安装，把通知做成一眼能读完的形状。",
+    cover: "/projects/islandcn.svg",
+    repo: "https://github.com/Kreston8/islandcn",
+    repoLabel: "islandcn",
+    chips: ["React", "shadcn", "UI"],
+  },
+  {
+    title: "KuroCat-Puppy",
+    excerpt: "Windows 金毛幼犬桌面宠物：13 帧 PNG 精灵，脑袋会跟着光标转（9 个方向）。",
+    cover: "/projects/kurocat-puppy.svg",
+    repo: "https://github.com/Kreston8/KuroCat-Puppy",
+    repoLabel: "KuroCat-Puppy",
+    chips: ["C++", "桌面宠物", "Sprite"],
+  },
+  {
+    title: "nl2sql-mini",
+    excerpt: "一个精简的自然语言转 SQL 实验：把问题翻译成可执行查询，顺便看模型在表结构上的边界。",
+    cover: "/projects/nl2sql-mini.svg",
+    repo: "https://github.com/Kreston8/nl2sql-mini",
+    repoLabel: "nl2sql-mini",
+    chips: ["Python", "SQL", "LLM"],
   },
 ];
 
@@ -156,7 +163,7 @@ export const HOME = {
     alt: "Kreston8 avatar",
   },
   motto: "数据库·开发·AI·运维·思考",
-  description: "写代码，也写生活。士之栋梁，始于足下。",
+  description: "数据库与运维，顺便做点小工具。",
   recentPostsLimit: 6,
 } as const;
 

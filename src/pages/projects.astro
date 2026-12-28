@@ -2,6 +2,7 @@
 import PageHeader from "../components/PageHeader.astro";
 import { PAGE_COPY, PROJECTS, SITE_TITLE, SKILLS } from "../consts";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { withBase } from "../utils/withBase";
 ---
 
 <SiteLayout title={`${PAGE_COPY.projects.title} | ${SITE_TITLE}`} description={PAGE_COPY.projects.description}>
@@ -10,21 +11,17 @@ import SiteLayout from "../layouts/SiteLayout.astro";
   <div class="projects">
     {PROJECTS.map((project) => (
       <article class="project">
-        <header>
+        <a class="cover" href={project.repo} target="_blank" rel="noopener noreferrer" aria-label={project.title}>
+          <img src={withBase(project.cover)} alt={project.title} loading="lazy" />
+        </a>
+        <div class="body">
           <h2><a href={project.repo} target="_blank" rel="noopener noreferrer">{project.title}</a></h2>
+          <p class="excerpt">{project.excerpt}</p>
+          <ul class="chips">
+            {project.chips.map((chip) => <li>{chip}</li>)}
+          </ul>
           <span class="repo">{project.repoLabel}</span>
-        </header>
-        <p class="summary">{project.summary}</p>
-        {project.metrics.length > 0 && (
-          <dl class="metrics">
-            {project.metrics.map((metric) => (
-              <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
-            ))}
-          </dl>
-        )}
-        <ul class="chips">
-          {project.chips.map((chip) => <li>{chip}</li>)}
-        </ul>
+        </div>
       </article>
     ))}
   </div>
@@ -45,36 +42,84 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 </SiteLayout>
 
 <style>
-  .projects { display:grid; gap:0; }
-  .project { padding:1.5rem 0; border-bottom:1px solid var(--line2); }
-  .project:first-child { padding-top:0; }
-  .project:last-child { border-bottom:0; }
-  .project > header { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
-  .project h2 { margin:0; font-size:1.1875rem; }
-  .project h2 a { color:var(--ink); }
-  .project h2 a:hover { color:var(--a1); text-decoration:none; }
-  .repo { color:var(--muted); font-family:var(--font-family-mono); font-size:.7rem; }
-  .summary { margin:.5rem 0 0; color:var(--ink2); font-size:.9375rem; line-height:1.7; max-width:60ch; }
-
-  .metrics { display:flex; flex-wrap:wrap; gap:0 2.25rem; margin:.9rem 0 0; }
-  .metrics div { display:flex; align-items:baseline; gap:.45rem; }
-  .metrics dt { color:var(--muted); font-size:.75rem; }
-  .metrics dd { margin:0; color:var(--ink); font-family:var(--font-family-mono); font-size:.8125rem; }
-
-  .chips { display:flex; flex-wrap:wrap; gap:.3rem .4rem; margin:.9rem 0 0; padding:0; list-style:none; }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .project {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .cover {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg2);
+  }
+  .cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .2s ease;
+  }
+  .project:hover .cover img { transform: scale(1.02); }
+  .body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: .8rem .85rem .85rem;
+  }
+  .project h2 {
+    margin: 0;
+    font-size: .9375rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .project h2 a { color: var(--ink); }
+  .project h2 a:hover { color: var(--a1); text-decoration: none; }
+  .excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: .45rem 0 0;
+    color: var(--ink2);
+    font-size: .8125rem;
+    line-height: 1.6;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: .25rem .35rem; margin: .65rem 0 0; padding: 0; list-style: none; }
   .chips li {
-    color:var(--muted); font-family:var(--font-family-mono); font-size:.6875rem;
-    border:1px solid var(--line); border-radius:3px; padding:.05rem .4rem;
+    color: var(--muted); font-family: var(--font-family-mono); font-size: .625rem;
+    border: 1px solid var(--line); border-radius: 3px; padding: .05rem .35rem;
+  }
+  .repo {
+    margin-top: .65rem; padding-top: .55rem; border-top: 1px solid var(--line2);
+    color: var(--muted); font-family: var(--font-family-mono); font-size: .625rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 
-  .skills { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--line); }
-  .skills > h2 { margin:0 0 1.25rem; font-size:1.125rem; }
-  .skill-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.75rem 3rem; }
-  .skill-name { display:flex; align-items:baseline; gap:.5rem; margin:0; color:var(--ink); font-family:var(--font-family-serif); font-size:1rem; font-weight:600; }
-  .skill-name span { color:var(--muted); font-family:var(--font-family-mono); font-size:.7rem; font-weight:400; }
-  .skill .chips { margin-top:.6rem; }
+  .skills { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .skills > h2 { margin: 0 0 1.25rem; font-size: 1.125rem; }
+  .skill-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.75rem 3rem; }
+  .skill-name { display: flex; align-items: baseline; gap: .5rem; margin: 0; color: var(--ink); font-family: var(--font-family-serif); font-size: 1rem; font-weight: 600; }
+  .skill-name span { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; font-weight: 400; }
+  .skill .chips { margin-top: .6rem; }
+  .skill .chips li { font-size: .6875rem; }
 
-  @media (max-width:640px) {
-    .skill-grid { grid-template-columns:1fr; gap:1.5rem; }
+  @media (max-width: 1080px) {
+    .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+    .skill-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+  @media (max-width: 400px) {
+    .projects { grid-template-columns: 1fr; }
   }
 </style>

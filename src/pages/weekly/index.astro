@@ -25,15 +25,15 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
         <ul class="weekly-list">
           {issues.map((issue) => (
             <li class="weekly-item">
-              <div class="weekly-issue">
-                <a href={withBase(`/weekly/${issue.id}/`)} aria-label={`第 ${issue.data.issue} 期`}>
-                  <span class="weekly-no">第&nbsp;{issue.data.issue}&nbsp;期</span>
-                  <time datetime={issue.data.pubDate.toISOString()}>
-                    <FormattedDate date={issue.data.pubDate} />
-                  </time>
-                </a>
-              </div>
+              <a class="weekly-cover" href={withBase(`/weekly/${issue.id}/`)} aria-label={`第 ${issue.data.issue} 期`}>
+                <img src={withBase(issue.data.cover ?? "/weekly/cover.svg")} alt={`第 ${issue.data.issue} 期封面`} loading="lazy" />
+              </a>
               <article class="weekly-body">
+                <p class="weekly-kicker">
+                  <span class="weekly-no">第 {issue.data.issue} 期</span>
+                  <span class="sep">·</span>
+                  <time datetime={issue.data.pubDate.toISOString()}><FormattedDate date={issue.data.pubDate} /></time>
+                </p>
                 <h2 class="weekly-title"><a href={withBase(`/weekly/${issue.id}/`)}>{issue.data.title}</a></h2>
                 {issue.data.description && <p class="weekly-desc">{issue.data.description}</p>}
                 <footer class="weekly-meta">
@@ -52,6 +52,14 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     </section>
 
     <aside class="weekly-sidebar">
+      <section class="weekly-panel">
+        <h2 class="weekly-panel-title">订阅</h2>
+        <a class="weekly-rss" href={withBase("/rss.xml")}>
+          <span class="rss-mark" aria-hidden="true">RSS</span>
+          <span>订阅{PAGE_COPY.weekly.title}</span>
+        </a>
+        <p class="weekly-panel-note">只推送周刊新期，不含文章。</p>
+      </section>
       {tags.length > 0 && (
         <section class="weekly-panel">
           <h2 class="weekly-panel-title">标签</h2>
@@ -62,10 +70,6 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
           </div>
         </section>
       )}
-      <section class="weekly-panel">
-        <h2 class="weekly-panel-title">关于</h2>
-        <p class="weekly-panel-note">每周一份清单：这周做了什么、读了什么、有什么值得留下。</p>
-      </section>
       <section class="weekly-panel">
         <h2 class="weekly-panel-title">换一栏</h2>
         <p class="weekly-panel-note"><a href={withBase("/blog/")}>文章</a> · <a href={withBase("/blog/years/")}>归档</a></p>
@@ -92,49 +96,63 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
   .weekly-list { margin: 0; padding: 0; list-style: none; }
   .weekly-item {
     display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: 200px minmax(0, 1fr);
     gap: 1.5rem;
-    padding: 1.25rem 0;
+    align-items: start;
+    padding: 1.5rem 0;
     border-bottom: 1px solid var(--line2);
   }
   .weekly-item:first-child { padding-top: 0; }
   .weekly-item:last-child { border-bottom: 0; }
 
-  .weekly-issue a { display: flex; flex-direction: column; gap: .25rem; text-decoration: none; }
-  .weekly-no {
-    font-family: var(--font-family-mono);
-    font-size: .8125rem;
-    font-weight: 500;
-    color: var(--a1);
-    letter-spacing: -.01em;
+  .weekly-cover {
+    display: block;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--line);
+    background: var(--bg2);
+    overflow: hidden;
   }
-  .weekly-issue time {
-    color: var(--muted);
-    font-family: var(--font-family-mono);
-    font-size: .6875rem;
+  .weekly-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .2s ease;
   }
+  .weekly-item:hover .weekly-cover img { transform: scale(1.02); }
 
   .weekly-body { min-width: 0; }
+  .weekly-kicker {
+    display: flex;
+    align-items: baseline;
+    gap: .4rem;
+    margin: 0 0 .35rem;
+    font-family: var(--font-family-mono);
+    font-size: .75rem;
+  }
+  .weekly-no { color: var(--a1); }
+  .weekly-kicker .sep { color: var(--muted); }
+  .weekly-kicker time { color: var(--muted); font-size: .6875rem; }
   .weekly-title {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.5;
   }
   .weekly-title a { color: var(--ink); }
   .weekly-item:hover .weekly-title a { color: var(--a1); }
   .weekly-desc {
-    margin: .35rem 0 0;
+    margin: .45rem 0 0;
     color: var(--ink2);
     font-size: .875rem;
-    line-height: 1.65;
+    line-height: 1.7;
   }
   .weekly-meta {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    margin-top: .6rem;
+    margin-top: .7rem;
   }
   .weekly-tags { display: flex; flex-wrap: wrap; gap: .25rem .6rem; }
   .weekly-tags a { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
@@ -152,7 +170,18 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     letter-spacing: .1em;
     text-transform: uppercase;
   }
-  .weekly-panel-note { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+  .weekly-panel-note { margin: .55rem 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+  .weekly-rss {
+    display: flex; align-items: center; gap: .55rem;
+    color: var(--ink); font-size: .875rem; text-decoration: none;
+  }
+  .weekly-rss:hover { color: var(--a1); }
+  .rss-mark {
+    display: inline-block; padding: .1rem .4rem;
+    border: 1px solid var(--a1); border-radius: 3px;
+    color: var(--a1); font-family: var(--font-family-mono); font-size: .625rem;
+    letter-spacing: .06em;
+  }
   .weekly-panel-tags { display: flex; flex-wrap: wrap; gap: .3rem .6rem; }
   .weekly-panel-tags a { color: var(--ink2); font-size: .8125rem; }
   .weekly-panel-tags a:hover { color: var(--a1); }
@@ -160,11 +189,11 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
 
   @media (max-width: 900px) {
     .weekly-layout { grid-template-columns: 1fr; gap: 2rem; }
-    .weekly-sidebar { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .weekly-sidebar { position: static; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
   }
   @media (max-width: 560px) {
-    .weekly-item { grid-template-columns: 1fr; gap: .35rem; }
-    .weekly-issue a { flex-direction: row; align-items: baseline; gap: .6rem; }
+    .weekly-item { grid-template-columns: 128px minmax(0, 1fr); gap: .9rem; padding: 1.1rem 0; }
+    .weekly-title { font-size: 1rem; }
     .weekly-sidebar { grid-template-columns: 1fr; }
   }
 </style>
