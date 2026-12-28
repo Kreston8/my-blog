@@ -122,7 +122,7 @@ export const PROJECTS: Project[] = [
     gallery: [
       { src: "/projects/xiaoldao-shot-island.jpg", alt: "小灵岛「岛」主页与运行状态真实截图" },
       { src: "/projects/xiaoldao-cards-square.jpg", alt: "小灵岛取件码、外卖、闹钟、来电与音乐卡片真实截图" },
-      { src: "/projects/xiaoldao-og.jpg", alt: "小灵岛官网预览实拍" },
+      { src: "/projects/xiaoldao-usage-closeup.jpg", alt: "小灵岛使用中：取件码、外卖、闹钟与常驻小药丸" },
     ],
     legal: "「Dynamic Island」「灵动岛」为 Apple Inc. 商标；MIUI、HyperOS、小米、微信、美团、网易云音乐等均为各自权利人所有，仅用于说明兼容性，不代表授权或背书。图标与表情为本项目原创绘制，灵感致谢见仓库 NOTICE。截图不含真实个人信息。",
   },
