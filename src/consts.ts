@@ -98,7 +98,7 @@ export const PROJECTS: Project[] = [
     title: "小灵岛 · 通知岛",
     category: "Android",
     excerpt: "Android 顶部通知胶囊，为微信、取件码、外卖、闹钟和音乐弹开。纯 Java，两个 overlay 窗口，没有 WebView；官网与 APK 已公开发布。",
-    cover: "/projects/xiaoldao-cover.jpg",
+    cover: "/projects/xiaoldao-light-usage.jpg",
     repo: "https://github.com/Kreston8/xiaoldao",
     repoLabel: "Kreston8/xiaoldao",
     release: "https://github.com/Kreston8/xiaoldao/releases/latest",
