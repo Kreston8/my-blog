@@ -1,17 +1,16 @@
 <theme-toggle><button type="button" aria-label="切换深浅色模式" aria-pressed="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg></button></theme-toggle>
 <style>
   theme-toggle { display:flex; }
-  /* Same round hairline button as the home page's .theme. */
   button {
-    position:relative; display:grid; width:34px; height:34px; padding:0; place-items:center;
-    border:1px solid var(--line); border-radius:50%; background:transparent;
-    color:var(--muted); cursor:pointer; transition:color .16s ease, border-color .16s ease;
+    position:relative; display:grid; width:32px; height:32px; padding:0; place-items:center;
+    border:1px solid var(--line); border-radius:3px; background:transparent;
+    color:var(--muted); cursor:pointer; transition:color .15s ease, border-color .15s ease;
   }
-  button:hover { color:var(--ink); border-color:var(--a1); }
+  button:hover { color:var(--ink); border-color:var(--muted); }
   svg {
-    position:absolute; width:15px; height:15px; fill:none; stroke:currentColor;
-    stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
-    transition:opacity .16s ease, transform .16s ease;
+    position:absolute; width:14px; height:14px; fill:none; stroke:currentColor;
+    stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+    transition:opacity .15s ease, transform .15s ease;
   }
   .sun { opacity:0; transform:rotate(-18deg) scale(.75); }
   .moon { opacity:1; transform:rotate(0) scale(1); }

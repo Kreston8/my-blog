@@ -252,15 +252,15 @@ const indexUrl = withBase("/search-index.json");
 <style>
   .search { display:flex; }
 
-  /* Same 34 px round hairline button as the theme toggle and the home page. */
+  /* Square hairline button, matching the theme toggle and the masthead. */
   .search-trigger,.search-close {
-    display:grid; width:34px; height:34px; padding:0; place-items:center;
-    border:1px solid var(--line); border-radius:50%; background:transparent;
-    color:var(--muted); cursor:pointer; transition:color .16s ease,border-color .16s ease;
+    display:grid; width:32px; height:32px; padding:0; place-items:center;
+    border:1px solid var(--line); border-radius:3px; background:transparent;
+    color:var(--muted); cursor:pointer; transition:color .15s ease,border-color .15s ease;
   }
-  .search-trigger:hover,.search-close:hover { color:var(--ink); border-color:var(--a1); }
+  .search-trigger:hover,.search-close:hover { color:var(--ink); border-color:var(--muted); }
   .search-trigger svg,.search-close svg,.search-input-icon {
-    width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2;
+    width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.7;
     stroke-linecap:round; stroke-linejoin:round;
   }
 
@@ -269,36 +269,44 @@ const indexUrl = withBase("/search-index.json");
     --search-dialog-max-height:min(38rem,calc(100dvh - var(--search-dialog-top) - var(--search-dialog-bottom)));
     inset-block:var(--search-dialog-top) auto; width:min(38rem,calc(100% - 2rem));
     max-height:var(--search-dialog-max-height); margin-block:0; margin-inline:auto; padding:0;
-    overflow:hidden; border:1px solid var(--line); border-radius:18px;
-    background:var(--card); color:var(--text-secondary);
-    box-shadow:var(--shadow), 0 24px 60px -20px rgba(16,18,25,.35);
+    overflow:hidden; border:1px solid var(--line); border-radius:4px;
+    background:var(--bg); color:var(--ink2);
+    box-shadow:0 24px 60px -28px rgba(20,20,20,.35);
   }
-  .search-dialog::backdrop { background:rgba(15,18,20,.35); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+  .search-dialog::backdrop { background:rgba(26,28,30,.32); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
   .search-panel { display:grid; max-height:var(--search-dialog-max-height); grid-template-rows:auto minmax(8rem,1fr) auto; }
   .search-head {
     display:grid; grid-template-columns:auto minmax(0,1fr) auto; padding:.65rem;
-    align-items:center; gap:.5rem; background:var(--card); border-bottom:1px solid var(--line);
+    align-items:center; gap:.6rem; background:var(--bg); border-bottom:1px solid var(--line);
   }
   .search-input-icon { color:var(--muted); }
   .search-input {
-    width:100%; min-width:0; padding:.45rem .6rem; border:0; border-radius:9px; outline:0;
-    background:var(--bg2); color:var(--text-primary); font-size:var(--text-md);
+    width:100%; min-width:0; padding:.5rem .6rem; border:0; border-radius:3px; outline:0;
+    background:var(--bg2); color:var(--ink); font-size:.9375rem;
   }
-  .search-input::placeholder { color:var(--text-muted); }
+  .search-input::placeholder { color:var(--muted); }
   .search-input::-webkit-search-cancel-button { display:none; }
   .search-body { min-height:8rem; max-height:min(26rem,max(8rem,calc(100dvh - 8rem))); overflow-y:auto; overscroll-behavior:contain; }
-  .search-status { margin:0; padding:2.5rem 1rem; color:var(--text-muted); text-align:center; }
-  .search-results { margin:0; padding:.35rem; list-style:none; }
+  .search-status { margin:0; padding:2.5rem 1rem; color:var(--muted); text-align:center; font-size:.8125rem; }
+  .search-results { margin:0; padding:.25rem .35rem .35rem; list-style:none; }
   .search-results :global(li) { margin:0; }
-  .search-results :global(a) { display:grid; padding:.55rem .65rem; border-radius:10px; color:var(--text-secondary); text-decoration:none; transition:background-color .14s ease; }
+  .search-results :global(a) { display:grid; padding:.6rem .65rem; border-radius:3px; color:var(--ink2); text-decoration:none; }
   .search-results :global(a:hover),.search-results :global(a.is-active) { background:var(--bg2); }
-  .search-results :global(strong) { color:var(--text-primary); font-size:var(--text-md); font-weight:700; line-height:var(--line-height-compact); transition:color .16s ease; }
+  .search-results :global(strong) { color:var(--ink); font-size:.9375rem; font-weight:600; line-height:1.5; }
   .search-results :global(a.is-active strong) { color:var(--a1); }
-  .search-results :global(span) { display:-webkit-box; margin-top:.15rem; overflow:hidden; color:var(--text-secondary); font-size:var(--text-sm); line-height:var(--line-height-compact); -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-  .search-results :global(mark) { padding:0; background:transparent; color:var(--a1); font-weight:var(--weight-bold); }
-  .search-help { display:flex; min-height:2.5rem; padding:.45rem .75rem; align-items:center; justify-content:flex-end; gap:1rem; color:var(--text-muted); font-size:var(--text-xs); border-top:1px solid var(--line); }
+  .search-results :global(span) { display:-webkit-box; margin-top:.15rem; overflow:hidden; color:var(--muted); font-size:.8125rem; line-height:1.55; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+  .search-results :global(mark) { padding:0; background:transparent; color:var(--a1); font-weight:600; }
+  .search-help {
+    display:flex; min-height:2.5rem; padding:.45rem .75rem; align-items:center; justify-content:flex-end;
+    gap:1rem; color:var(--muted); font-family:var(--font-family-mono); font-size:.6875rem;
+    border-top:1px solid var(--line);
+  }
   .search-help span { display:inline-flex; flex:none; align-items:center; gap:.25rem; white-space:nowrap; }
-  kbd { min-width:1.35rem; padding:.05rem .3rem; border:1px solid var(--line); border-radius:5px; background:var(--bg2); color:var(--text-secondary); font-family:var(--font-family-mono); font-size:.68rem; line-height:1.4; text-align:center; }
+  kbd {
+    min-width:1.35rem; padding:.05rem .3rem; border:1px solid var(--line); border-radius:3px;
+    background:var(--bg2); color:var(--ink2); font-family:var(--font-family-mono); font-size:.65rem;
+    line-height:1.4; text-align:center;
+  }
   @media (max-width:560px) { .search-dialog { --search-dialog-top:.5rem; --search-dialog-bottom:.5rem; width:calc(100% - 1rem); } .search-help { justify-content:center; gap:.65rem; } }
   @media (max-width:380px) { .search-help { padding-inline:.45rem; gap:.4rem; } }
 </style>

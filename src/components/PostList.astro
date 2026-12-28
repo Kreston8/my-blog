@@ -11,6 +11,16 @@ interface Props {
 }
 
 const { posts, showDescription = true, showReadingTime = false } = Astro.props;
+
+// 有的 description 是「标题，又名：…」——列表里别再重复一遍标题。
+const summaryOf = (title: string, description: string) => {
+  const trimmed = description.trim();
+  if (!trimmed.startsWith(title)) return trimmed;
+  return trimmed
+    .slice(title.length)
+    .replace(/^[\s，,。.:：—-]+/, "")
+    .replace(/^又名[:：]\s*/, "");
+};
 ---
 
 <ul class="post-list">
@@ -22,7 +32,9 @@ const { posts, showDescription = true, showReadingTime = false } = Astro.props;
         </time>
         <article class="post-list-body">
           <h2 class="post-list-title"><a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a></h2>
-          {showDescription && <p>{post.data.description}</p>}
+          {showDescription && summaryOf(post.data.title, post.data.description) && (
+            <p>{summaryOf(post.data.title, post.data.description)}</p>
+          )}
           <footer class="post-list-meta">
             <div class="post-list-tags">
               {(post.data.tags ?? []).map((tag) => (

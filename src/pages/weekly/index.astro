@@ -29,7 +29,7 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
                 <a href={withBase(`/weekly/${issue.id}/`)} aria-label={`第 ${issue.data.issue} 期`}>
                   <span class="weekly-no">第&nbsp;{issue.data.issue}&nbsp;期</span>
                   <time datetime={issue.data.pubDate.toISOString()}>
-                    <FormattedDate date={issue.data.pubDate} short={true} />
+                    <FormattedDate date={issue.data.pubDate} />
                   </time>
                 </a>
               </div>
@@ -63,7 +63,7 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
         </section>
       )}
       <section class="weekly-panel">
-        <h2 class="weekly-panel-title">关于周刊</h2>
+        <h2 class="weekly-panel-title">关于</h2>
         <p class="weekly-panel-note">每周一份清单：这周做了什么、读了什么、有什么值得留下。</p>
       </section>
       <section class="weekly-panel">
@@ -77,124 +77,94 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
 <style>
   .weekly-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 236px;
-    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 2.5rem;
     align-items: start;
   }
   .weekly-empty {
     margin: 0;
-    padding: 2.5rem 1.25rem;
-    border: 1px dashed var(--line);
-    border-radius: 16px;
-    color: var(--text-muted);
-    text-align: center;
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--line2);
+    color: var(--muted);
+    font-size: .875rem;
   }
-  .weekly-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 12px;
-  }
+
+  .weekly-list { margin: 0; padding: 0; list-style: none; }
   .weekly-item {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 16px;
-    padding: 20px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line2);
   }
-  .weekly-item:hover {
-    border-color: color-mix(in srgb, var(--a1) 45%, var(--line));
-    transform: translateY(-1px);
-    box-shadow: var(--shadow);
-  }
-  .weekly-issue a {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    text-decoration: none;
-  }
+  .weekly-item:first-child { padding-top: 0; }
+  .weekly-item:last-child { border-bottom: 0; }
+
+  .weekly-issue a { display: flex; flex-direction: column; gap: .25rem; text-decoration: none; }
   .weekly-no {
-    font: 800 17px var(--mono);
-    letter-spacing: -.03em;
+    font-family: var(--font-family-mono);
+    font-size: .8125rem;
+    font-weight: 500;
     color: var(--a1);
+    letter-spacing: -.01em;
   }
   .weekly-issue time {
-    font-size: var(--text-xs);
-    color: var(--text-muted);
+    color: var(--muted);
+    font-family: var(--font-family-mono);
+    font-size: .6875rem;
   }
+
   .weekly-body { min-width: 0; }
   .weekly-title {
     margin: 0;
     font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.45;
-    letter-spacing: -.015em;
+    font-weight: 600;
+    line-height: 1.5;
   }
-  .weekly-title a { color: var(--text-primary); text-decoration: none; }
+  .weekly-title a { color: var(--ink); }
   .weekly-item:hover .weekly-title a { color: var(--a1); }
   .weekly-desc {
     margin: .35rem 0 0;
-    color: var(--text-secondary);
-    font-size: var(--text-sm);
-    line-height: 1.6;
+    color: var(--ink2);
+    font-size: .875rem;
+    line-height: 1.65;
   }
   .weekly-meta {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: .75rem;
-  }
-  .weekly-tags { display: flex; flex-wrap: wrap; gap: .35rem .45rem; }
-  .weekly-tags a {
-    color: var(--text-muted);
-    font: 600 11px var(--mono);
-    text-decoration: none;
-    background: var(--bg2);
-    border: 1px solid var(--line2);
-    border-radius: 999px;
-    padding: 3px 9px;
-    transition: color .16s ease, border-color .16s ease;
-  }
-  .weekly-tags a:hover { color: var(--a1); border-color: var(--a1); }
-  .weekly-meta > span { color: var(--text-muted); font: 500 var(--text-xs) var(--mono); white-space: nowrap; }
-
-  .weekly-sidebar { position: sticky; top: 14px; display: grid; gap: 12px; }
-  .weekly-panel {
-    padding: 16px 18px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-  }
-  .weekly-panel-title { margin: 0 0 .6rem; font-size: .9375rem; font-weight: 700; }
-  .weekly-panel-note { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
-  .weekly-panel-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .weekly-panel-tags a {
-    display: inline-flex;
     align-items: baseline;
-    gap: .3rem;
-    color: var(--text-secondary);
-    font-size: var(--text-xs);
-    text-decoration: none;
-    background: var(--bg2);
-    border: 1px solid var(--line2);
-    border-radius: 999px;
-    padding: 4px 10px;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: .6rem;
   }
-  .weekly-panel-tags a:hover { color: var(--a1); border-color: var(--a1); }
-  .weekly-panel-tags small { color: var(--text-muted); font: 500 10.5px var(--mono); }
+  .weekly-tags { display: flex; flex-wrap: wrap; gap: .25rem .6rem; }
+  .weekly-tags a { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
+  .weekly-tags a:hover { color: var(--a1); }
+  .weekly-meta > span { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; white-space: nowrap; }
+
+  .weekly-sidebar { position: sticky; top: 5rem; display: grid; gap: 1.5rem; }
+  .weekly-panel { padding-top: .85rem; border-top: 1px solid var(--line); }
+  .weekly-panel-title {
+    margin: 0 0 .5rem;
+    color: var(--ink);
+    font-family: var(--font-family-mono);
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .weekly-panel-note { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+  .weekly-panel-tags { display: flex; flex-wrap: wrap; gap: .3rem .6rem; }
+  .weekly-panel-tags a { color: var(--ink2); font-size: .8125rem; }
+  .weekly-panel-tags a:hover { color: var(--a1); }
+  .weekly-panel-tags small { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
 
   @media (max-width: 900px) {
-    .weekly-layout { grid-template-columns: 1fr; }
-    .weekly-sidebar { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .weekly-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .weekly-sidebar { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
   }
   @media (max-width: 560px) {
-    .weekly-item { grid-template-columns: 1fr; gap: 8px; padding: 16px; }
-    .weekly-issue a { flex-direction: row; align-items: baseline; gap: 10px; }
+    .weekly-item { grid-template-columns: 1fr; gap: .35rem; }
+    .weekly-issue a { flex-direction: row; align-items: baseline; gap: .6rem; }
     .weekly-sidebar { grid-template-columns: 1fr; }
   }
 </style>

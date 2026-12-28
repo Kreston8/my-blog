@@ -39,21 +39,18 @@ const description = `与「${tagName}」相关的周刊。`;
 </SiteLayout>
 
 <style>
-  .tag-issues { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .tag-issues { margin: 0; padding: 0; list-style: none; }
+  .tag-issues li { border-bottom: 1px solid var(--line2); }
+  .tag-issues li:first-child { border-top: 1px solid var(--line2); }
   .tag-issues a {
-    display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: baseline;
-    padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    text-decoration: none; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 1.5rem; align-items: baseline;
+    padding: 1rem 0; text-decoration: none;
   }
-  .tag-issues a:hover {
-    border-color: color-mix(in srgb, var(--a1) 45%, var(--line));
-    transform: translateY(-1px); box-shadow: var(--shadow);
-  }
-  .tag-issues .no { color: var(--a1); font: 800 15px var(--mono); letter-spacing: -.02em; }
-  .tag-issues .body { display: grid; gap: 4px; min-width: 0; }
-  .tag-issues strong { color: var(--text-primary); font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+  .tag-issues .no { color: var(--a1); font-family: var(--font-family-mono); font-size: .8125rem; }
+  .tag-issues .body { display: grid; gap: .2rem; min-width: 0; }
+  .tag-issues strong { color: var(--ink); font-size: 1rem; font-weight: 600; }
   .tag-issues a:hover strong { color: var(--a1); }
-  .tag-issues small { color: var(--text-muted); font-size: var(--text-xs); }
-  .back { margin: 1.75rem 0 0; font-size: var(--text-sm); }
-  @media (max-width: 560px) { .tag-issues a { grid-template-columns: 1fr; gap: 6px; padding: 16px; } }
+  .tag-issues small { color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; }
+  .back { margin: 1.75rem 0 0; font-size: .8125rem; }
+  @media (max-width: 560px) { .tag-issues a { grid-template-columns: 1fr; gap: .25rem; } }
 </style>

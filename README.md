@@ -12,12 +12,13 @@
 
 - Markdown/MDX、代码高亮、一键复制和可选文章头图
 - 周刊与文章两条内容线（/weekly/ 与 /blog/），各有列表、标签与详情页
-- 专题、标签、年份归档、友链和 About 页面
+- 项目、工具箱、链接、友链、关于各自独立成页（/projects/ /toolbox/ /links/ /friends/ /about/）
+- 专题、标签、年份归档
 - 零依赖静态文章搜索，支持标题、摘要和标签
 - 明暗主题、响应式移动端导航和键盘焦点样式
 - RSS、sitemap、canonical、Open Graph 和 Twitter Card
 - 可选 Giscus 评论与 GitHub 活跃度组件
-- GitHub Pages 自动构建部署
+- 纸质编辑风格：暖白底、细线分隔、衬线标题 + 等宽数字，锈红作为唯一强调色
 
 
 ## 快速开始

@@ -1,0 +1,80 @@
+---
+import PageHeader from "../components/PageHeader.astro";
+import { PAGE_COPY, PROJECTS, SITE_TITLE, SKILLS } from "../consts";
+import SiteLayout from "../layouts/SiteLayout.astro";
+---
+
+<SiteLayout title={`${PAGE_COPY.projects.title} | ${SITE_TITLE}`} description={PAGE_COPY.projects.description}>
+  <PageHeader title={PAGE_COPY.projects.title} description={PAGE_COPY.projects.description} meta={`${PROJECTS.length} 个项目`} />
+
+  <div class="projects">
+    {PROJECTS.map((project) => (
+      <article class="project">
+        <header>
+          <h2><a href={project.repo} target="_blank" rel="noopener noreferrer">{project.title}</a></h2>
+          <span class="repo">{project.repoLabel}</span>
+        </header>
+        <p class="summary">{project.summary}</p>
+        {project.metrics.length > 0 && (
+          <dl class="metrics">
+            {project.metrics.map((metric) => (
+              <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
+            ))}
+          </dl>
+        )}
+        <ul class="chips">
+          {project.chips.map((chip) => <li>{chip}</li>)}
+        </ul>
+      </article>
+    ))}
+  </div>
+
+  <section class="skills">
+    <h2>能力边界</h2>
+    <div class="skill-grid">
+      {SKILLS.map((skill) => (
+        <div class="skill">
+          <p class="skill-name">{skill.name}<span>{skill.version}</span></p>
+          <ul class="chips">
+            {skill.chips.map((chip) => <li>{chip}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .projects { display:grid; gap:0; }
+  .project { padding:1.5rem 0; border-bottom:1px solid var(--line2); }
+  .project:first-child { padding-top:0; }
+  .project:last-child { border-bottom:0; }
+  .project > header { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .project h2 { margin:0; font-size:1.1875rem; }
+  .project h2 a { color:var(--ink); }
+  .project h2 a:hover { color:var(--a1); text-decoration:none; }
+  .repo { color:var(--muted); font-family:var(--font-family-mono); font-size:.7rem; }
+  .summary { margin:.5rem 0 0; color:var(--ink2); font-size:.9375rem; line-height:1.7; max-width:60ch; }
+
+  .metrics { display:flex; flex-wrap:wrap; gap:0 2.25rem; margin:.9rem 0 0; }
+  .metrics div { display:flex; align-items:baseline; gap:.45rem; }
+  .metrics dt { color:var(--muted); font-size:.75rem; }
+  .metrics dd { margin:0; color:var(--ink); font-family:var(--font-family-mono); font-size:.8125rem; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:.3rem .4rem; margin:.9rem 0 0; padding:0; list-style:none; }
+  .chips li {
+    color:var(--muted); font-family:var(--font-family-mono); font-size:.6875rem;
+    border:1px solid var(--line); border-radius:3px; padding:.05rem .4rem;
+  }
+
+  .skills { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--line); }
+  .skills > h2 { margin:0 0 1.25rem; font-size:1.125rem; }
+  .skill-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.75rem 3rem; }
+  .skill-name { display:flex; align-items:baseline; gap:.5rem; margin:0; color:var(--ink); font-family:var(--font-family-serif); font-size:1rem; font-weight:600; }
+  .skill-name span { color:var(--muted); font-family:var(--font-family-mono); font-size:.7rem; font-weight:400; }
+  .skill .chips { margin-top:.6rem; }
+
+  @media (max-width:640px) {
+    .skill-grid { grid-template-columns:1fr; gap:1.5rem; }
+  }
+</style>

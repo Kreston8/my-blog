@@ -1,39 +1,41 @@
 /* ---------------------------------------------------------------------------
-   LogFlow — the blog's design tokens.
+   柯士栋的博客 — design tokens.
 
-   These mirror the home page (src/pages/index.astro): the same light/dark
-   palette, the same accent gradient (#5b5bf5 → #12b5a5), the same glass
-   surface, radii and shadow. Every blog page (文章 / 专题 / 标签 / 归档 / 友链
-   / 关于) draws from these, so the reading side of the site no longer looks
-   like a different product from the landing page.
+    Paper, ink and one rust accent. No gradients, no glass, no neon: the palette
+   is warm off-white paper, a hairline rule, and a single muted red used only
+   where something is live or clickable. Serif for titles, grot sans for text,
+   mono for dates and counts (tabular figures so columns line up).
 
-   The old token names are kept and re-pointed at the new values, so
-   components that still say var(--text-primary) or var(--radius-ui) pick
-   up the new look without being rewritten one by one.
+   Same names as before (--card, --line, --a1 …) so pages that already read
+   them pick up the new look without a rewrite.
 --------------------------------------------------------------------------- */
 
 :root {
-  /* the home page palette */
-  --bg: #f6f7fb;
-  --bg2: #eef0f7;
-  --card: #ffffff;
-  --ink: #0f1115;
-  --ink2: #3c4048;
-  --muted: #6b7280;
-  --line: #e5e7ef;
-  --line2: #eceef6;
-  --a1: #5b5bf5;
-  --a2: #12b5a5;
-  --a3: #f0568a;
-  --glass: rgba(255, 255, 255, .72);
-  --shadow: 0 1px 2px rgba(16, 18, 25, .04), 0 8px 24px -12px rgba(16, 18, 25, .18);
-  --radius: 20px;
-  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  /* surfaces */
+  --bg: #fffefa;            /* the page: warm paper */
+  --bg2: #f3f2ec;           /* tinted strip / table rows */
+  --card: #fffefa;          /* cards sit flat on the paper, hairline only */
+  --line: #dddcd3;          /* the one border colour */
+  --line2: #ebeae2;         /* lighter rule, for dividers inside a block */
 
-  /* shape + type scale, shared with the home page */
-  --page-max-width: 1040px;
+  /* ink */
+  --ink: #1a1c1e;
+  --ink2: #35383b;
+  --muted: #6b6c66;
+
+  /* one accent, used sparingly */
+  --a1: #a83c1c;            /* rust: live links, active nav, marks */
+  --a2: #2f5d50;            /* deep pine: secondary data */
+  --a3: #8a6a2f;            /* bronze: tertiary data */
+
+  --glass: #fffefa;         /* kept for the header, no longer translucent */
+  --shadow: none;
+  --radius: 6px;
+  --radius-ui: 6px;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --page-max-width: 1180px;
   --reading-max-width: 720px;
-  --radius-ui: 10px;
   --radius-pill: 999px;
 
   --text-xs: .75rem;
@@ -45,58 +47,61 @@
   --text-3xl: 2rem;
 
   --weight-regular: 400;
-  --weight-bold: 700;
+  --weight-bold: 600;
 
   --line-height-tight: 1.15;
-  --line-height-body: 1.65;
-  --line-height-heading: 1.25;
+  --line-height-body: 1.72;
+  --line-height-heading: 1.3;
   --line-height-compact: 1.5;
 
-  --section-gap-y: 2rem;
+  --section-gap-y: 3rem;
   --list-row-gap: .9rem;
 
-  /* legacy names, re-pointed at the new palette */
+  /* legacy names, re-pointed */
   --background-body: var(--bg);
   --background-elevated: var(--bg2);
-  --background-header: var(--glass);
+  --background-header: var(--bg);
   --text-primary: var(--ink);
   --text-secondary: var(--ink2);
   --text-muted: var(--muted);
   --accent: var(--a1);
-  --black: 15, 17, 21;
-  --gray: 107, 114, 128;
-  --gray-light: 236, 238, 246;
-  --gray-dark: 60, 64, 72;
+  --black: 26, 28, 30;
+  --gray: 107, 108, 102;
+  --gray-light: 235, 234, 226;
+  --gray-dark: 53, 56, 59;
 
-  /* sans stack — the home page's — replaces the old serif body face */
   --font-family-text: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-family-serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "Georgia", "Times New Roman", serif;
   --font-family-mono: var(--mono);
 }
 
 html.dark {
-  --bg: #0a0b0f;
-  --bg2: #0f1117;
-  --card: #14161d;
-  --ink: #f4f5f7;
-  --ink2: #c9cdd6;
-  --muted: #8d94a1;
-  --line: #22252e;
-  --line2: #1b1e26;
-  --a1: #8b8bff;
-  --a2: #2dd4bf;
-  --a3: #fb7185;
-  --glass: rgba(20, 22, 29, .72);
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px -16px rgba(0, 0, 0, .7);
+  --bg: #161719;
+  --bg2: #1e2022;
+  --card: #161719;
+  --line: #33353a;
+  --line2: #272a2d;
+
+  --ink: #f0efea;
+  --ink2: #cfcec8;
+  --muted: #96958e;
+
+  --a1: #e08a63;
+  --a2: #7fb3a2;
+  --a3: #c9a468;
+
+  --glass: #161719;
+  --shadow: none;
 
   --background-body: var(--bg);
   --background-elevated: var(--bg2);
-  --background-header: var(--glass);
+  --background-header: var(--bg);
   --text-primary: var(--ink);
   --text-secondary: var(--ink2);
   --text-muted: var(--muted);
   --accent: var(--a1);
-  --black: 244, 245, 247;
-  --gray: 141, 148, 161;
-  --gray-light: 27, 30, 38;
-  --gray-dark: 201, 205, 214;
+  --black: 240, 239, 234;
+  --gray: 150, 149, 142;
+  --gray-light: 39, 42, 45;
+  --gray-dark: 207, 206, 200;
 }

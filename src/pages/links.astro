@@ -1,0 +1,50 @@
+---
+import PageHeader from "../components/PageHeader.astro";
+import LinkRow from "../components/LinkRow.astro";
+import { PAGE_COPY, SITE_TITLE } from "../consts";
+import { NAV_GROUPS, SITE_PICKS } from "../data/links";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const navTotal = NAV_GROUPS.reduce((n, group) => n + group.items.length, 0);
+---
+
+<SiteLayout title={`${PAGE_COPY.links.title} | ${SITE_TITLE}`} description={PAGE_COPY.links.description}>
+  <PageHeader title={PAGE_COPY.links.title} description={PAGE_COPY.links.description} meta={`${navTotal} 个导航 · ${SITE_PICKS.length} 个推荐`} />
+
+  <section class="link-block">
+    <h2>导航</h2>
+    <p class="note">干活时会点开的那些。遇到不确定的行为，先查文档。</p>
+    {NAV_GROUPS.map((group) => (
+      <div class="group" id={group.id}>
+        <header><h3>{group.title}</h3><span class="count">{group.items.length}</span></header>
+        <p class="intro">{group.intro}</p>
+        <ul class="rows">
+          {group.items.map((item) => <LinkRow {...item} />)}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="link-block">
+    <h2>推荐</h2>
+    <p class="note">值得读、值得订阅的。</p>
+    <ul class="rows">
+      {SITE_PICKS.map((item) => <LinkRow {...item} />)}
+    </ul>
+  </section>
+</SiteLayout>
+
+<style>
+  .link-block + .link-block { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--line); }
+  .link-block > h2 { margin:0; font-size:1.25rem; }
+  .link-block > .note { margin:.35rem 0 1.5rem; color:var(--muted); font-size:.8125rem; }
+
+  .group { margin-bottom:2rem; }
+  .group:last-child { margin-bottom:0; }
+  .group > header { display:flex; align-items:baseline; gap:.6rem; }
+  .group h3 { margin:0; font-size:1rem; }
+  .group .count { color:var(--muted); font-family:var(--font-family-mono); font-size:.7rem; }
+  .group .intro { margin:.3rem 0 .7rem; color:var(--muted); font-size:.8125rem; line-height:1.6; }
+
+  .rows { margin:0; padding:0; list-style:none; }
+</style>

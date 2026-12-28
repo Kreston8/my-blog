@@ -67,54 +67,45 @@ const items = [...issue.data.items].sort((a, b) => {
 <style>
   .weekly-article { width: var(--reading-max-width); max-width: 100%; margin: 0 auto; }
 
-  .weekly-head { margin-bottom: 1.75rem; }
-  .weekly-head nav { display: flex; gap: .4rem; margin-bottom: .55rem; color: var(--text-muted); font-size: var(--text-xs); }
-  .weekly-head nav a { color: var(--text-muted); text-decoration: none; }
+  .weekly-head { margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+  .weekly-head nav { display: flex; gap: .4rem; margin-bottom: .6rem; color: var(--muted); font-size: .75rem; }
+  .weekly-head nav a { color: var(--muted); }
   .weekly-head nav a:hover { color: var(--a1); }
-  .weekly-kicker { margin: 0; color: var(--a1); font: 600 var(--text-xs) var(--mono); letter-spacing: .04em; }
-  .weekly-head h1 { margin: .45rem 0 0; font-size: clamp(26px, 3.6vw, 34px); font-weight: 800; line-height: 1.25; letter-spacing: -.03em; overflow-wrap: anywhere; }
-  .weekly-lead { margin: .7rem 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.65; }
-  .weekly-tags { display: flex; flex-wrap: wrap; gap: .35rem .45rem; margin-top: .8rem; }
-  .weekly-tags a {
-    color: var(--text-muted); font: 600 11px var(--mono); text-decoration: none;
-    background: var(--bg2); border: 1px solid var(--line2); border-radius: 999px; padding: 3px 9px;
-  }
-  .weekly-tags a:hover { color: var(--a1); border-color: var(--a1); }
+  .weekly-kicker { margin: 0; color: var(--a1); font-family: var(--font-family-mono); font-size: .6875rem; letter-spacing: .06em; }
+  .weekly-head h1 { margin: .5rem 0 0; font-family: var(--font-family-serif); font-size: clamp(26px, 3.4vw, 34px); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .weekly-lead { margin: .7rem 0 0; color: var(--ink2); font-size: .875rem; line-height: 1.7; }
+  .weekly-tags { display: flex; flex-wrap: wrap; gap: .25rem .6rem; margin-top: .75rem; }
+  .weekly-tags a { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
+  .weekly-tags a:hover { color: var(--a1); }
 
-  .weekly-items {
-    margin: 0 0 1.75rem;
-    padding: 18px 20px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
+  /* 本期条目：一行一条，编号在左，说明在右 —— 参考周刊站目录 */
+  .weekly-items { margin: 0 0 2rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+  .weekly-items h2 {
+    margin: 0 0 .35rem; color: var(--muted);
+    font-family: var(--font-family-mono); font-size: .7rem; font-weight: 500;
+    letter-spacing: .1em; text-transform: uppercase;
   }
-  .weekly-items h2 { margin: 0 0 .75rem; font-size: .9375rem; font-weight: 700; }
-  .weekly-items ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: weekly-item; }
-  .weekly-items li { counter-increment: weekly-item; }
+  .weekly-items ol { margin: 0; padding: 0; list-style: none; counter-reset: weekly-item; }
+  .weekly-items li { counter-increment: weekly-item; border-bottom: 1px solid var(--line2); }
+  .weekly-items li:last-child { border-bottom: 0; }
   .weekly-items li a {
-    display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px;
-    padding: 10px 12px; border-radius: 10px; text-decoration: none;
-    background: var(--bg2); border: 1px solid transparent;
-    transition: border-color .16s ease, background-color .16s ease;
+    display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: .85rem;
+    padding: .7rem 0; text-decoration: none;
   }
   .weekly-items li a::before {
     content: counter(weekly-item, decimal-leading-zero);
     grid-row: 1 / span 2;
-    color: var(--text-muted); font: 500 var(--text-xs)/1.5 var(--mono);
+    color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; line-height: 1.8;
   }
-  .weekly-items li a:hover { border-color: color-mix(in srgb, var(--a1) 45%, var(--line)); }
-  .weekly-item-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; min-width: 0; }
-  .weekly-item-tag {
-    flex: 0 0 auto; color: var(--a1); font: 600 10.5px var(--mono);
-    background: color-mix(in srgb, var(--a1) 12%, transparent); border-radius: 999px; padding: 2px 8px;
-  }
-  .weekly-item-title { color: var(--text-primary); font-size: var(--text-sm); font-weight: 700; line-height: 1.5; }
+  .weekly-item-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+  .weekly-item-tag { flex: 0 0 auto; color: var(--a1); font-family: var(--font-family-mono); font-size: .625rem; border: 1px solid var(--line); border-radius: 3px; padding: 0 .3rem; }
+  .weekly-item-title { color: var(--ink); font-size: .875rem; font-weight: 500; line-height: 1.6; }
   .weekly-items li a:hover .weekly-item-title { color: var(--a1); }
-  .weekly-item-note { display: block; margin-top: 2px; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.6; }
+  .weekly-item-note { display: block; margin-top: .1rem; color: var(--ink2); font-size: .8125rem; line-height: 1.65; }
 
-  .weekly-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: var(--text-sm); }
+  .weekly-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
 
   @media (max-width: 560px) {
-    .weekly-items { padding: 14px 14px; }
+    .weekly-items li a { gap: .6rem; }
   }
 </style>
