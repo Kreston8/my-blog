@@ -1,22 +1,35 @@
 ---
 import { getCollection } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
+import HomeIsland from "../components/HomeIsland.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { PAGE_COPY, PROJECTS, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { NAV_GROUPS, SITE_PICKS } from "../data/links";
+import { TOOL_GROUPS } from "../data/tools";
 import { withBase } from "../utils/withBase";
 
-const posts = (await getCollection("blog"))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 4);
-const issues = (await getCollection("weekly"))
-  .sort((a, b) => b.data.issue - a.data.issue)
-  .slice(0, 4);
+const allPosts = (await getCollection("blog")).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const allIssues = (await getCollection("weekly")).sort((a, b) => b.data.issue - a.data.issue);
+const posts = allPosts.slice(0, 4);
+const issues = allIssues.slice(0, 4);
 
 const counts = {
-  weekly: (await getCollection("weekly")).length,
-  blog: (await getCollection("blog")).length,
+  weekly: allIssues.length,
+  blog: allPosts.length,
   projects: PROJECTS.length,
+  nav:
+    TOOL_GROUPS.reduce((n, group) => n + group.items.length, 0) +
+    NAV_GROUPS.reduce((n, group) => n + group.items.length, 0) +
+    SITE_PICKS.length,
 };
+
+// 最近一次更新：周刊与文章里最新的发布日期。
+const latestDates = [...allPosts.map((p) => p.data.pubDate), ...allIssues.map((i) => i.data.pubDate)].sort(
+  (a, b) => b.valueOf() - a.valueOf(),
+);
+const latest = latestDates[0];
 
 const summaryOf = (title: string, description: string) => {
   const trimmed = description.trim();
@@ -30,15 +43,30 @@ const summaryOf = (title: string, description: string) => {
 
 <SiteLayout title={`${SITE_TITLE} · 数据库与运维`} description={SITE_DESCRIPTION}>
   <section class="lede">
-    <h1>种一棵树最好的时间，<br />是十年前，其次是现在。</h1>
-    <p class="lead">
-      数据库与运维，顺手做点小工具。这里记录可复现的实验、能直接下载的成品，以及每周值得留下的一两件事。
-    </p>
-    <p class="links-line">
-      <a href={withBase("/projects/")}>看项目</a><span>·</span>
-      <a href={withBase("/weekly/")}>读周刊</a><span>·</span>
-      <a href="https://github.com/Kreston8" target="_blank" rel="noopener">GitHub</a>
-    </p>
+    <div class="lede-copy">
+      <h1>种一棵树最好的时间，<br />是十年前，其次是现在。</h1>
+      <p class="lead">
+        数据库与运维，顺手做点小工具。这里记录可复现的实验、能直接下载的成品，以及每周值得留下的一两件事。
+      </p>
+      <p class="links-line">
+        <a href={withBase("/projects/")}>看项目</a><span>·</span>
+        <a href={withBase("/weekly/")}>读周刊</a><span>·</span>
+        <a href="https://github.com/Kreston8" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+
+    <aside class="rail" aria-label="近况">
+      <HomeIsland />
+      <dl class="ledger">
+        <div><dt>周刊</dt><dd>{counts.weekly} <small>期</small></dd></div>
+        <div><dt>文章</dt><dd>{counts.blog} <small>篇</small></dd></div>
+        <div><dt>项目</dt><dd>{counts.projects} <small>个</small></dd></div>
+        <div><dt>导航</dt><dd>{counts.nav} <small>条</small></dd></div>
+      </dl>
+      {latest && (
+        <p class="rail-note">最近更新 · <FormattedDate date={latest} short={true} /></p>
+      )}
+    </aside>
   </section>
 
   <section class="home-projects" aria-label="项目">
@@ -123,7 +151,11 @@ const summaryOf = (title: string, description: string) => {
 </SiteLayout>
 
 <style>
-  .lede { padding: .75rem 0 2.5rem; }
+  .lede {
+    display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 3rem;
+    align-items: start; padding: .75rem 0 2.5rem;
+  }
+  .lede-copy { min-width: 0; }
   .lede h1 {
     margin:0; font-family:var(--font-family-serif);
     font-size:clamp(34px,4.6vw,54px); font-weight:600; line-height:1.2; letter-spacing:-.02em;
@@ -132,6 +164,21 @@ const summaryOf = (title: string, description: string) => {
   .links-line { margin:1.35rem 0 0; font-size:.875rem; }
   .links-line a { font-weight:500; }
   .links-line span { margin:0 .5rem; color:var(--muted); }
+
+  .rail { display: grid; gap: .9rem; min-width: 0; }
+  .ledger {
+    display: grid; gap: 0; margin: 0; padding: 0;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .ledger > div {
+    display: flex; align-items: baseline; justify-content: space-between; gap: .75rem;
+    padding: .34rem 0; border-bottom: 1px solid var(--line2);
+  }
+  .ledger > div:last-child { border-bottom: 0; }
+  .ledger dt { color: var(--muted); font-size: .8125rem; }
+  .ledger dd { margin: 0; color: var(--ink); font-family: var(--font-family-mono); font-size: .8125rem; }
+  .ledger dd small { color: var(--muted); font-size: .6875rem; }
+  .rail-note { margin: 0; color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; }
 
   .home-projects { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; margin: 0 0 2.75rem; }
   .home-project { display: flex; flex-direction: column; gap: .55rem; width: 190px; min-width: 0; color: var(--ink); text-decoration: none; }
@@ -174,6 +221,10 @@ const summaryOf = (title: string, description: string) => {
     margin-top:.35rem; color:var(--ink2); font-size:.8125rem; line-height:1.65;
   }
 
+  @media (max-width:900px) {
+    .lede { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .rail { max-width: 420px; }
+  }
   @media (max-width:760px) {
     .columns { grid-template-columns:1fr; gap:2.25rem; }
     .home-projects { gap: .75rem 1rem; }
