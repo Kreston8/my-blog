@@ -150,6 +150,7 @@ items:                    # 本期条目，按日期倒序展示
 - 文章与 About：`src/content/`
 - 颜色、字体、间距和布局密度：`src/styles/global.css`
 - 页面结构：`src/pages/`、`src/layouts/`、`src/components/`
+- 导航页站点图标：`public/nav-icons/` 与 `src/data/nav-icons.json`，由 `python scripts/fetch_nav_icons.py` 抓取各站 favicon 生成（需要 Pillow；新增条目后跑一次即可；抓不到的站点在页面上退回线性图标）
 
 优先通过配置和内容完成定制，只有需要改变结构时才修改组件或布局。
 
