@@ -50,7 +50,7 @@ const feed = [
     date: new Date(project.releaseDate),
   })),
 ].sort((a, b) => b.date.valueOf() - a.date.valueOf());
-const updates = feed.slice(0, 6);
+const updates = feed.slice(0, 12);
 const latest = feed[0]?.date;
 
 const summaryOf = (title: string, description: string) => {

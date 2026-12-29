@@ -44,19 +44,21 @@ const tally = [
   {items.length === 0 ? (
     <p class="pulse-empty">还没有更新记录。</p>
   ) : (
-    <ol class="pulse-list">
-      {items.map((item, index) => (
-        <li class:list={["pulse-item", { "is-latest": index === 0 }]}>
-          <a class="pulse-link" href={withBase(item.href)}>
-            <span class="pulse-name">{item.title}</span>
-            <span class="pulse-meta">
-              <span class:list={["pulse-kind", `tone-${item.tone}`]}>{item.kind}</span>
-              <time datetime={item.date.toISOString()}><FormattedDate date={item.date} short={true} /></time>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ol>
+    <div class="pulse-scroll" data-pulse-scroll>
+      <ol class="pulse-list">
+        {items.map((item, index) => (
+          <li class:list={["pulse-item", { "is-latest": index === 0 }]}>
+            <a class="pulse-link" href={withBase(item.href)}>
+              <span class="pulse-name">{item.title}</span>
+              <span class="pulse-meta">
+                <span class:list={["pulse-kind", `tone-${item.tone}`]}>{item.kind}</span>
+                <time datetime={item.date.toISOString()}><FormattedDate date={item.date} short={true} /></time>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
   )}
 
   <dl class="tally">
@@ -68,6 +70,20 @@ const tally = [
     ))}
   </dl>
 </section>
+
+<script>
+  // 时间线只露三四条，其余在框里上下滚；有溢出时才加底部渐隐，提示还能往下翻。
+  const scroller = document.querySelector<HTMLElement>("[data-pulse-scroll]");
+  if (scroller) {
+    const sync = () => {
+      scroller.classList.toggle("is-scrollable", scroller.scrollHeight > scroller.clientHeight + 1);
+      scroller.classList.toggle("is-at-end", scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2);
+    };
+    sync();
+    scroller.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+  }
+</script>
 
 <style>
   .pulse { display: grid; gap: 0; min-width: 0; }
@@ -98,8 +114,20 @@ const tally = [
 
   .pulse-empty { margin: .75rem 0 0; color: var(--muted); font-size: .8125rem; }
 
+  .pulse-scroll {
+    max-height: 12.5rem; overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .pulse-scroll::-webkit-scrollbar { width: 4px; }
+  .pulse-scroll::-webkit-scrollbar-track { background: transparent; }
+  .pulse-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+  .pulse-scroll::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  .pulse-scroll.is-scrollable:not(.is-at-end) {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+  }
   .pulse-list {
-    position: relative; margin: 0; padding: .35rem 0 .35rem 1rem; list-style: none;
+    position: relative; margin: 0; padding: .35rem .2rem .35rem 1rem; list-style: none;
   }
   .pulse-list::before {
     content: ""; position: absolute; left: 3px; top: .75rem; bottom: .75rem;
