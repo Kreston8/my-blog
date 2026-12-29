@@ -82,7 +82,6 @@ const ENGINES = [
     <div class="nav-groups">
       <section class="nav-part" aria-labelledby="part-tools">
         <h2 id="part-tools">工具</h2>
-        <p class="part-note">干活时真会打开的那些，按用途分组。</p>
         {TOOL_GROUPS.map((group) => (
           <div class="nav-group" id={`tool-${group.id}`}>
             <header><h3>{group.title}</h3><span class="count">{group.items.length}</span></header>
@@ -281,6 +280,7 @@ const ENGINES = [
   .nav-groups { display: grid; gap: 2.5rem; min-width: 0; }
   .nav-part > h2 { margin: 0; font-family: var(--font-family-serif); font-size: 1.25rem; font-weight: 600; }
   .nav-part > .part-note { margin: .3rem 0 1.5rem; color: var(--muted); font-size: .8125rem; }
+  .nav-part > h2 + .nav-group { margin-top: 1.1rem; }
 
   .nav-group { scroll-margin-top: 8.6rem; }
   .nav-group + .nav-group { margin-top: 1.85rem; }

@@ -1,6 +1,5 @@
 ---
 import { getEntry, render } from "astro:content";
-import CommentSection from "../components/CommentSection.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { FRIEND_LINKS, HOME, PAGE_COPY, SITE_TITLE } from "../consts";
 import SiteLayout from "../layouts/SiteLayout.astro";
@@ -48,10 +47,6 @@ const ownFriendLinkText = `Name: ${SITE_TITLE}\nDesc: ${HOME.motto}\nLink: ${sit
       <pre><code>{ownFriendLinkText}</code></pre>
     </div>
   </section>
-
-  <div class="reading-column about-comments">
-    <CommentSection />
-  </div>
 </SiteLayout>
 
 <style>
@@ -61,5 +56,4 @@ const ownFriendLinkText = `Name: ${SITE_TITLE}\nDesc: ${HOME.motto}\nLink: ${sit
   .friends-count { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
   .friends-note { margin: .35rem 0 1rem; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
   .friends-empty { margin: 0; color: var(--muted); font-size: .875rem; }
-  .about-comments { margin-top: .5rem; }
 </style>

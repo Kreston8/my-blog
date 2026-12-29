@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import CommentSection from "../../components/CommentSection.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import SupportCta from "../../components/SupportCta.astro";
 import WeeklySidebar from "../../components/WeeklySidebar.astro";
@@ -83,6 +84,8 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
     </nav>
 
     <SupportCta />
+
+    {(issue.data.enableComments ?? true) && <CommentSection />}
     </article>
     <WeeklySidebar />
   </div>
