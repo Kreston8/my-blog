@@ -9,7 +9,7 @@ const indexUrl = withBase("/search-index.json");
   <button
     class="search-trigger"
     type="button"
-    aria-label="搜索文章"
+    aria-label="搜索全站"
     aria-haspopup="dialog"
     aria-controls="search-dialog"
     aria-keyshortcuts="Control+K Meta+K /"
@@ -21,12 +21,12 @@ const indexUrl = withBase("/search-index.json");
     <div class="search-panel">
       <header class="search-head">
         <svg class="search-input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
-        <label id="search-title" class="sr-only" for="site-search-input">搜索文章</label>
+        <label id="search-title" class="sr-only" for="site-search-input">搜索全站</label>
         <input
           id="site-search-input"
           class="search-input"
           type="search"
-          placeholder="搜索标题、描述或标签"
+          placeholder="搜索全站文字：标题、正文、标签…"
           autocomplete="off"
           spellcheck="false"
           role="combobox"
@@ -39,7 +39,7 @@ const indexUrl = withBase("/search-index.json");
         </button>
       </header>
       <div class="search-body">
-        <p class="search-status" role="status" aria-live="polite">输入关键词搜索文章</p>
+        <p class="search-status" role="status" aria-live="polite">输入关键词搜索全站</p>
         <ol id="search-results" class="search-results" role="listbox" hidden></ol>
       </div>
       <footer class="search-help" aria-hidden="true">
@@ -53,6 +53,7 @@ const indexUrl = withBase("/search-index.json");
 
 <script>
   import {
+    getSearchSnippet,
     getSearchTerms,
     prepareSearchIndex,
     rankSearchResults,
@@ -144,7 +145,7 @@ const indexUrl = withBase("/search-index.json");
       if (terms.length === 0) {
         results.hidden = true;
         status.hidden = false;
-        status.textContent = "输入关键词搜索文章";
+        status.textContent = "输入关键词搜索全站";
         input.removeAttribute("aria-activedescendant");
         animateDialogResize(previousHeight);
         return;
@@ -159,7 +160,7 @@ const indexUrl = withBase("/search-index.json");
       if (matches.length === 0) {
         results.hidden = true;
         status.hidden = false;
-        status.textContent = `没有找到与“${query.trim()}”相关的文章`;
+        status.textContent = `没有找到与“${query.trim()}”相关的内容`;
         animateDialogResize(previousHeight);
         return;
       }
@@ -174,7 +175,7 @@ const indexUrl = withBase("/search-index.json");
         link.setAttribute("role", "option");
         link.setAttribute("aria-selected", "false");
         appendHighlightedText(title, item.title, [...terms]);
-        appendHighlightedText(description, item.description, [...terms]);
+        appendHighlightedText(description, getSearchSnippet(item, terms), [...terms]);
         link.append(title, description);
         link.addEventListener("pointerenter", () => setActiveResult(index));
         listItem.append(link);
@@ -191,7 +192,7 @@ const indexUrl = withBase("/search-index.json");
       if (!dialog.open) dialog.showModal();
       input.setAttribute("aria-expanded", "true");
       status.hidden = false;
-      status.textContent = items ? "输入关键词搜索文章" : "正在加载搜索索引…";
+      status.textContent = items ? "输入关键词搜索全站" : "正在加载搜索索引…";
       requestAnimationFrame(() => input.focus());
       loadIndex()
         .then(() => renderResults(input.value))

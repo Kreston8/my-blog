@@ -150,6 +150,7 @@ html.dark .content-prose .astro-code,html.dark .content-prose .astro-code span {
 .post-list-body p { margin:.35rem 0 0; color:var(--ink2); font-size:.875rem; line-height:1.65; }
 .post-list-meta { display:flex; margin-top:.6rem; align-items:baseline; justify-content:space-between; gap:.75rem; }
 .post-list-meta > span { color:var(--muted); font-family:var(--font-family-mono); font-size:.7rem; white-space:nowrap; }
+.post-list-stats { display:inline-flex; align-items:center; gap:.5rem; }
 .post-list-tags { display:flex; flex-wrap:wrap; gap:.25rem .55rem; }
 .post-list-tags a { color:var(--muted); font-family:var(--font-family-mono); font-size:.7rem; }
 .post-list-tags a:hover { color:var(--a1); }

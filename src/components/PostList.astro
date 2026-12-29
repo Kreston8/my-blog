@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import FormattedDate from "./FormattedDate.astro";
+import ViewCounterRead from "./ViewCounterRead.astro";
 import { estimateReadingMinutes, tagPath } from "../utils/content";
 import { withBase } from "../utils/withBase";
 
@@ -41,7 +42,7 @@ const summaryOf = (title: string, description: string) => {
                 <a href={withBase(tagPath(tag))}>#{tag}</a>
               ))}
             </div>
-            {showReadingTime && <span>约 {estimateReadingMinutes(post.body ?? "")} 分钟</span>}
+            <span class="post-list-stats"><ViewCounterRead path={`/blog/${post.id}/`} />{showReadingTime && <span>约 {estimateReadingMinutes(post.body ?? "")} 分钟</span>}</span>
           </footer>
         </article>
       </li>

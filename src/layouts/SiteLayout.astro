@@ -58,4 +58,25 @@ const { title, description, lang = "zh-CN", image, type = "website" } = Astro.pr
       // 计数服务不可用（本地静态预览、离线）就保持隐藏。
     }
   });
+
+  // 列表里的阅读次数：带 data-view-read 的徽标共用一次批量查询，只读不累加。
+  const readers = Array.from(document.querySelectorAll<HTMLElement>("[data-view-read]"));
+  if (readers.length > 0) {
+    const endpoint = readers[0].dataset.viewEndpoint ?? "/api/views";
+    const paths = Array.from(new Set(readers.map((el) => el.dataset.viewRead).filter(Boolean))) as string[];
+    const query = paths.map((path) => `path=${encodeURIComponent(path)}`).join("&");
+    fetch(`${endpoint}/batch?${query}`, { headers: { Accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        const counts: Record<string, number> = data?.counts ?? {};
+        readers.forEach((el) => {
+          const count = Number(counts[el.dataset.viewRead ?? ""]);
+          if (!Number.isFinite(count)) return;
+          const target = el.querySelector<HTMLElement>("[data-view-count]");
+          if (target) target.textContent = formatViews(count);
+          el.hidden = false;
+        });
+      })
+      .catch(() => {});
+  }
 </script>

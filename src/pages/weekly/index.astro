@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import FormattedDate from "../../components/FormattedDate.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import ViewCounterRead from "../../components/ViewCounterRead.astro";
 import WeeklySidebar from "../../components/WeeklySidebar.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
@@ -40,7 +41,7 @@ const issues = (await getCollection("weekly")).sort(
                       <a href={withBase(`/weekly/tags/${encodeURIComponent(tag)}/`)}>#{tag}</a>
                     ))}
                   </div>
-                  <span>{issue.data.items.length} 条</span>
+                  <span class="weekly-stats"><ViewCounterRead path={`/weekly/${issue.id}/`} /><span class="weekly-count">{issue.data.items.length} 条</span></span>
                 </footer>
               </article>
             </li>
@@ -132,7 +133,8 @@ const issues = (await getCollection("weekly")).sort(
   .weekly-tags { display: flex; flex-wrap: wrap; gap: .25rem .6rem; }
   .weekly-tags a { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
   .weekly-tags a:hover { color: var(--a1); }
-  .weekly-meta > span { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; white-space: nowrap; }
+  .weekly-stats { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; white-space: nowrap; }
+  .weekly-stats :global(.view-counter:not([hidden])) + .weekly-count::before { content: "·"; margin-right: .45rem; color: var(--muted); }
 
 
   @media (max-width: 900px) {
