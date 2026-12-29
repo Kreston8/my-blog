@@ -1,14 +1,65 @@
 ---
 import { getEntry, render } from "astro:content";
+import CommentSection from "../components/CommentSection.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { PAGE_COPY, SITE_TITLE } from "../consts";
+import { FRIEND_LINKS, HOME, PAGE_COPY, SITE_TITLE } from "../consts";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { withBase } from "../utils/withBase";
 
 const entry = await getEntry("about", "index");
 if (!entry) throw new Error("Missing about content file: src/content/about/index.md");
 const { Content } = await render(entry);
+
+// 友链原先独立成页，现在并进「关于」：交换信息用站点根地址与头像的绝对地址。
+const siteUrl = new URL(import.meta.env.BASE_URL, Astro.site).href.replace(/\/$/, "");
+const avatarUrl = new URL(withBase(HOME.avatar.src), Astro.site).href;
+const ownFriendLinkText = `Name: ${SITE_TITLE}\nDesc: ${HOME.motto}\nLink: ${siteUrl}\nAvatar: ${avatarUrl}`;
 ---
 <SiteLayout title={`${PAGE_COPY.about.title} | ${SITE_TITLE}`} description={PAGE_COPY.about.description}>
   <PageHeader title={PAGE_COPY.about.title} description={PAGE_COPY.about.description} descriptionItalic={PAGE_COPY.about.descriptionItalic} />
   <article class="reading-column content-prose"><Content /></article>
+
+  <section class="about-friends reading-column" id="friends" aria-labelledby="friends-title">
+    <header class="friends-head">
+      <h2 id="friends-title">友链</h2>
+      <span class="friends-count">{FRIEND_LINKS.length} 个</span>
+    </header>
+    <p class="friends-note">收藏一些值得长期拜访的个人站点。</p>
+    {FRIEND_LINKS.length === 0 ? (
+      <p class="friends-empty">还没有友链，欢迎来换。</p>
+    ) : (
+      <ul class="friends-list">
+        {FRIEND_LINKS.map((link) => (
+          <li>
+            <a href={link.link ?? link.url} target="_blank" rel="noopener noreferrer">
+              {link.avatar ? (
+                <img src={link.avatar} alt="" width="40" height="40" loading="lazy" />
+              ) : (
+                <span class="friend-avatar">{link.name.slice(0, 1)}</span>
+              )}
+              <span><strong>{link.name}</strong><small>{link.desc ?? link.description}</small></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <div class="exchange-section">
+      <h2>交换友链</h2>
+      <pre><code>{ownFriendLinkText}</code></pre>
+    </div>
+  </section>
+
+  <div class="reading-column about-comments">
+    <CommentSection />
+  </div>
 </SiteLayout>
+
+<style>
+  .about-friends { margin-top: 2.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .friends-head { display: flex; align-items: baseline; gap: .6rem; }
+  .friends-head h2 { margin: 0; font-family: var(--font-family-serif); font-size: 1.125rem; font-weight: 600; }
+  .friends-count { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
+  .friends-note { margin: .35rem 0 1rem; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+  .friends-empty { margin: 0; color: var(--muted); font-size: .875rem; }
+  .about-comments { margin-top: .5rem; }
+</style>

@@ -12,7 +12,7 @@
 
 - Markdown/MDX、代码高亮、一键复制和可选文章头图
 - 周刊与文章两条内容线（/weekly/ 与 /blog/），各有列表、标签与详情页
-- 项目、导航（工具 + 链接合并）、友链、关于各自独立成页（/projects/ /navigation/ /friends/ /about/）；旧地址 /toolbox/ 与 /links/ 已通过 public/_redirects 301 到 /navigation/
+- 项目、导航（工具 + 链接合并）、关于（含友链）各自独立成页（/projects/ /navigation/ /about/）；旧地址 /toolbox/、/links/ 已通过 public/_redirects 301 到 /navigation/，/friends/ 301 到 /about/
 - 专题、标签、年份归档
 - 零依赖静态文章搜索，支持标题、摘要和标签
 - 明暗主题、响应式移动端导航和键盘焦点样式

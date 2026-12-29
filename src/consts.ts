@@ -63,14 +63,9 @@ export const PAGE_COPY = {
     description: "按发布时间浏览全部文章。",
     descriptionItalic: false,
   },
-  friends: {
-    title: "友链",
-    description: "收藏一些值得长期拜访的个人站点。",
-    descriptionItalic: false,
-  },
   about: {
     title: "关于",
-    description: "关于作者、本站和内容授权。",
+    description: "关于作者、本站和内容授权；友链与交换方式也放在这里。",
     descriptionItalic: false,
   },
 } as const;
@@ -82,7 +77,6 @@ export const NAV_LINKS = [
   { href: "/blog", label: "文章" },
   { href: "/projects", label: "项目" },
   { href: "/navigation", label: "导航" },
-  { href: "/friends", label: "友链" },
   { href: "/about", label: "关于" },
 ] as const;
 
