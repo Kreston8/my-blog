@@ -49,8 +49,9 @@ import { withBase } from "../utils/withBase";
 
   <p class="empty-filter" id="empty-filter" hidden>这一分类下还没有项目。</p>
 
-  <section class="skills">
-    <h2>能力边界</h2>
+  <section class="skills" aria-labelledby="stack-title">
+    <h2 id="stack-title">技术栈</h2>
+    <p class="stack-note">方案基本从这几样里出：写下的版本和场景都是真跑过的。日常工具另见 <a href={withBase("/navigation/")}>导航</a>。</p>
     <div class="skill-grid">
       {SKILLS.map((skill) => (
         <div class="skill">
@@ -186,7 +187,8 @@ import { withBase } from "../utils/withBase";
   .empty-filter[hidden] { display: none; }
 
   .skills { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
-  .skills > h2 { margin: 0 0 1.25rem; font-size: 1.125rem; }
+  .skills > h2 { margin: 0 0 .4rem; font-size: 1.125rem; }
+  .stack-note { margin: 0 0 1.35rem; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
   .skill-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.75rem 3rem; }
   .skill-name { display: flex; align-items: baseline; gap: .5rem; margin: 0; color: var(--ink); font-family: var(--font-family-serif); font-size: 1rem; font-weight: 600; }
   .skill-name span { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; font-weight: 400; }
