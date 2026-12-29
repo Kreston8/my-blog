@@ -49,15 +49,19 @@ const ENGINES = [
 
   <section class="nav-search" aria-label="搜索">
     <form id="nav-search-form" class="search-form" role="search" autocomplete="off" data-engines={JSON.stringify(ENGINES)}>
+      <span class="engine-select">
+        <label class="sr-only" for="nav-engine">搜索引擎</label>
+        <select id="nav-engine" class="engine-native" name="engine">
+          {ENGINES.map((engine) => (
+            <option value={engine.id}>{engine.label}</option>
+          ))}
+        </select>
+        <svg class="engine-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.6 4.6 3.4 3.4 3.4-3.4" /></svg>
+      </span>
       <label class="sr-only" for="nav-search-input">搜索关键词</label>
-      <input id="nav-search-input" class="search-input" type="search" name="q" placeholder="搜索全网…" enterkeyhint="search" />
+      <input id="nav-search-input" class="search-input" type="search" name="q" placeholder="搜索…" enterkeyhint="search" />
       <button class="search-submit" type="submit">搜索</button>
     </form>
-    <div class="engine-row" role="group" aria-label="切换搜索引擎">
-      {ENGINES.map((engine) => (
-        <button type="button" class="engine-chip" data-engine={engine.id} aria-pressed="false">{engine.label}</button>
-      ))}
-    </div>
   </section>
 
   <div class="nav-layout">
@@ -117,43 +121,23 @@ const ENGINES = [
 </SiteLayout>
 
 <script>
-  // ---------- 搜索框 ----------
+  // ---------- 搜索框：左侧下拉选引擎，回车或点「搜索」直接搜 ----------
   const searchForm = document.getElementById("nav-search-form");
   const searchInput = document.getElementById("nav-search-input");
-  const engineChips = Array.from(document.querySelectorAll(".engine-chip"));
+  const engineSelect = document.getElementById("nav-engine");
   const engines = JSON.parse(searchForm?.dataset.engines ?? "[]");
   const ENGINE_KEY = "nav-search-engine";
-  let currentEngine = engines[0];
 
-  const readEngine = () => {
+  try {
+    const saved = localStorage.getItem(ENGINE_KEY);
+    if (saved && engineSelect && engines.some((engine) => engine.id === saved)) engineSelect.value = saved;
+  } catch {}
+
+  engineSelect?.addEventListener("change", () => {
     try {
-      const saved = localStorage.getItem(ENGINE_KEY);
-      const found = engines.find((engine) => engine.id === saved);
-      if (found) currentEngine = found;
+      localStorage.setItem(ENGINE_KEY, engineSelect.value);
     } catch {}
-  };
-  const syncEngineChips = () => {
-    engineChips.forEach((chip) => {
-      const active = chip.dataset.engine === currentEngine?.id;
-      chip.classList.toggle("is-active", active);
-      chip.setAttribute("aria-pressed", String(active));
-    });
-  };
-
-  readEngine();
-  syncEngineChips();
-
-  engineChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const found = engines.find((engine) => engine.id === chip.dataset.engine);
-      if (!found) return;
-      currentEngine = found;
-      syncEngineChips();
-      try {
-        localStorage.setItem(ENGINE_KEY, found.id);
-      } catch {}
-      searchInput?.focus();
-    });
+    searchInput?.focus();
   });
 
   searchForm?.addEventListener("submit", (event) => {
@@ -163,7 +147,8 @@ const ENGINES = [
       searchInput?.focus();
       return;
     }
-    const url = String(currentEngine?.url ?? "").replace("{q}", encodeURIComponent(keyword));
+    const chosen = engines.find((engine) => engine.id === engineSelect?.value) ?? engines[0];
+    const url = String(chosen?.url ?? "").replace("{q}", encodeURIComponent(keyword));
     if (url) window.open(url, "_blank", "noopener,noreferrer");
   });
 
@@ -227,41 +212,58 @@ const ENGINES = [
 </script>
 
 <style>
-  /* ---------- 搜索 ---------- */
-  .nav-search { margin: 0 0 2.25rem; padding-bottom: 1.35rem; border-bottom: 1px solid var(--line); }
-  .search-form { display: flex; align-items: stretch; gap: .5rem; }
+  /* ---------- 搜索：贴在页头下方的胶囊，滚动时悬浮 ---------- */
+  .nav-search {
+    position: sticky; top: 4.05rem; z-index: 60;
+    margin: 0 0 2rem; padding: .35rem 0 1rem;
+    background: var(--bg); border-bottom: 1px solid var(--line2);
+  }
+  .search-form {
+    position: relative; display: flex; align-items: center; gap: .1rem;
+    padding: .3rem; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--bg); box-shadow: 0 8px 22px rgba(26, 28, 30, .07);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search-form:focus-within { border-color: var(--a1); box-shadow: 0 10px 26px rgba(26, 28, 30, .1); }
+
+  .engine-select { position: relative; display: flex; align-items: center; flex: 0 0 auto; padding-right: .3rem; }
+  .engine-select::after {
+    content: ""; position: absolute; right: 0; top: 50%; width: 1px; height: 1.2rem;
+    transform: translateY(-50%); background: var(--line);
+  }
+  .engine-native {
+    height: 2.25rem; padding: 0 1.65rem 0 .95rem;
+    border: 0; border-radius: 999px; background: transparent;
+    color: var(--ink); font-family: var(--font-family-text); font-size: .8125rem; font-weight: 500;
+    appearance: none; -webkit-appearance: none; cursor: pointer;
+  }
+  .engine-native:focus { outline: none; }
+  .engine-native:hover { color: var(--a1); }
+  .engine-caret {
+    position: absolute; right: .62rem; top: 50%; width: 12px; height: 12px;
+    transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 1.6;
+    stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+  }
+
   .search-input {
-    flex: 1; min-width: 0; height: 2.6rem; padding: 0 .85rem;
-    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-    font-size: .9375rem; border-radius: 2px;
+    flex: 1; min-width: 0; height: 2.25rem; padding: 0 .55rem;
+    border: 0; background: transparent; color: var(--ink); font-size: .9375rem;
   }
   .search-input::placeholder { color: var(--muted); opacity: 1; }
-  .search-input:focus { outline: none; border-color: var(--a1); }
-  .search-submit {
-    height: 2.6rem; padding: 0 1.15rem;
-    border: 1px solid var(--a1); border-radius: 2px;
-    background: var(--a1); color: var(--bg);
-    font-family: var(--font-family-text); font-size: .8125rem; font-weight: 500;
-    white-space: nowrap; cursor: pointer;
-    transition: background .15s ease, border-color .15s ease;
-  }
-  .search-submit:hover { background: #8f3216; border-color: #8f3216; }
+  .search-input:focus { outline: none; }
 
-  .engine-row { display: flex; flex-wrap: wrap; gap: .35rem .45rem; margin-top: .7rem; }
-  .engine-chip {
-    padding: .22rem .6rem;
-    border: 1px solid var(--line); border-radius: 2px;
-    background: transparent; color: var(--muted);
-    font-family: var(--font-family-text); font-size: .75rem; line-height: 1.5;
-    cursor: pointer; transition: color .15s ease, border-color .15s ease, background .15s ease;
+  .search-submit {
+    flex: 0 0 auto; height: 2.25rem; padding: 0 1.15rem;
+    border: 0; border-radius: 999px; background: var(--a1); color: var(--bg);
+    font-family: var(--font-family-text); font-size: .8125rem; font-weight: 500;
+    white-space: nowrap; cursor: pointer; transition: background .15s ease;
   }
-  .engine-chip:hover { color: var(--ink); border-color: var(--muted); }
-  .engine-chip.is-active { color: var(--a1); border-color: var(--a1); background: var(--bg2); }
+  .search-submit:hover { background: #8f3216; }
 
   /* ---------- 目录 + 分组 ---------- */
   .nav-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 3rem; align-items: start; }
 
-  .nav-index { position: sticky; top: 5rem; }
+  .nav-index { position: sticky; top: 8.3rem; }
   .index-part + .index-part { margin-top: 1rem; }
   .index-label {
     margin: 0 0 .45rem; color: var(--muted);
@@ -280,7 +282,7 @@ const ENGINES = [
   .nav-part > h2 { margin: 0; font-family: var(--font-family-serif); font-size: 1.25rem; font-weight: 600; }
   .nav-part > .part-note { margin: .3rem 0 1.5rem; color: var(--muted); font-size: .8125rem; }
 
-  .nav-group { scroll-margin-top: 5rem; }
+  .nav-group { scroll-margin-top: 8.6rem; }
   .nav-group + .nav-group { margin-top: 1.85rem; }
   .nav-group > header { display: flex; align-items: baseline; gap: .55rem; }
   .nav-group h3 { margin: 0; font-size: 1rem; font-weight: 600; }
@@ -317,9 +319,13 @@ const ENGINES = [
     .index-part ul { display: flex; flex-wrap: wrap; gap: .1rem 1rem; }
     .nav-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   }
+  @media (max-width: 760px) {
+    .nav-search { top: 3.7rem; }
+  }
   @media (max-width: 560px) {
-    .search-form { flex-wrap: wrap; }
-    .search-input { flex: 1 1 100%; }
-    .search-submit { flex: 1 1 100%; }
+    .nav-search { padding: .25rem 0 .75rem; }
+    .engine-native { padding: 0 1.4rem 0 .72rem; font-size: .75rem; }
+    .search-input { padding: 0 .35rem; font-size: .875rem; }
+    .search-submit { padding: 0 .85rem; }
   }
 </style>
