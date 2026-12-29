@@ -1,10 +1,26 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "kreston8",
+  "main": "worker/index.js",
   "compatibility_date": "2026-07-28",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
   },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PAGE_VIEWS",
+        "class_name": "PageViews"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["PageViews"]
+    }
+  ],
   "observability": {
     "enabled": true
   }

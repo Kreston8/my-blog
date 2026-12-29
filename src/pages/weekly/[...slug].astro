@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import CommentSection from "../../components/CommentSection.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import SupportCta from "../../components/SupportCta.astro";
+import ViewCounter from "../../components/ViewCounter.astro";
 import WeeklySidebar from "../../components/WeeklySidebar.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
@@ -34,6 +35,7 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
     <header class="weekly-head">
       <nav aria-label="面包屑" class="weekly-nav">
         <span class="weekly-nav-crumb"><a href={withBase("/weekly/")}>{PAGE_COPY.weekly.title}</a><span>/</span><span>第 {issue.data.issue} 期</span></span>
+        <ViewCounter />
       </nav>
       <p class="weekly-kicker">第&nbsp;{issue.data.issue}&nbsp;期 · <FormattedDate date={issue.data.pubDate} /></p>
       <h1>{issue.data.title}</h1>
@@ -141,7 +143,7 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
   .weekly-pager-link:hover .weekly-pager-title { color: var(--a1); }
 
   @media (max-width: 900px) {
-    .weekly-detail-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .weekly-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   }
   @media (max-width: 560px) {
     .weekly-items li a { gap: .6rem; }

@@ -1,0 +1,59 @@
+---
+import { withBase } from "../utils/withBase";
+
+/**
+ * 阅读次数：页面加载后向 /api/views 报到一次（+1）并显示结果。
+ * 服务不可用（本地静态预览、离线）时整块隐藏，不影响正文。
+ */
+interface Props {
+  /** 计数的路径，默认当前页；周刊与文章各按自己的 URL 归账。 */
+  path?: string;
+}
+const { path = Astro.url.pathname } = Astro.props;
+const endpoint = withBase("/api/views");
+---
+
+<span class="view-counter" data-view-path={path} data-view-endpoint={endpoint} hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.8 12S6.2 6.6 12 6.6 21.2 12 21.2 12 17.8 17.4 12 17.4 2.8 12 2.8 12Z"></path><circle cx="12" cy="12" r="2.7"></circle></svg>
+  <span>阅读 <span data-view-count>0</span></span>
+</span>
+
+<script>
+  const holders = Array.from(document.querySelectorAll<HTMLElement>("[data-view-path]"));
+  const formatCount = (value: number) => value.toLocaleString("zh-CN");
+
+  holders.forEach(async (holder) => {
+    const path = holder.dataset.viewPath;
+    const endpoint = holder.dataset.viewEndpoint ?? "/api/views";
+    if (!path) return;
+    try {
+      const response = await fetch(`${endpoint}?path=${encodeURIComponent(path)}`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      const count = Number(data?.count);
+      if (!Number.isFinite(count)) return;
+      const target = holder.querySelector<HTMLElement>("[data-view-count]");
+      if (target) target.textContent = formatCount(count);
+      holder.hidden = false;
+    } catch {
+      // 计数服务不可用就保持隐藏。
+    }
+  });
+</script>
+
+<style>
+  .view-counter {
+    display: inline-flex; align-items: center; gap: .3rem;
+    color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem;
+    white-space: nowrap;
+  }
+  .view-counter[hidden] { display: none; }
+  .view-counter svg {
+    width: 13px; height: 13px; flex: 0 0 13px;
+    fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .view-counter [data-view-count] { font-variant-numeric: tabular-nums; }
+</style>

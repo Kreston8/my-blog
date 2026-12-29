@@ -140,7 +140,8 @@ items:                    # 本期条目，按日期倒序展示
   - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare 控制台 Workers & Pages 页面右侧的 Account ID
 - 缺 secret 时工作流会在 Check 步骤直接报错，不会白跑构建。
 - wrangler 版本固定在 `devDependencies`（v4），本地与 CI 用同一条命令：`npm ci && npm run build && npx wrangler deploy`。
-- 本地验证部署配置（不上传）：`npx wrangler deploy --dry-run`
+- 本地验证部署配置（不上传）：`npx wrangler deploy --dry-run`；带接口的完整本地预览：`npx wrangler dev`（静态页面 + `/api/views` 一起跑）。
+- 阅读次数：`worker/index.js` 里的 `/api/views` 接口 + 一个 Durable Object（`PageViews`，SQLite 存储，绑定见 `wrangler.jsonc`）。静态页面仍由 assets 直接发，只有这个接口进 Worker；按页面路径计数，不记录访客信息，也没有第三方脚本。首次部署时 `migrations` 会自动创建这个 Durable Object。
 
 ## 自定义边界
 

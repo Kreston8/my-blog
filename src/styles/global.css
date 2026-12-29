@@ -231,7 +231,7 @@ html.dark .content-prose .astro-code,html.dark .content-prose .astro-code span {
 
 @media (max-width:900px) {
   main { max-width:calc(100% - 2rem); padding:1.75rem 0 3rem; }
-  .blog-layout { grid-template-columns:1fr; gap:2rem; }
+  .blog-layout { grid-template-columns:minmax(0,1fr); gap:2rem; }
   .blog-sidebar { position:static; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; }
   .year-group { grid-template-columns:1fr; gap:.6rem; }
 }
