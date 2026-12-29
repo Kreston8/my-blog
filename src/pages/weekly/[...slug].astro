@@ -1,9 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
-import EmailSubscribe from "../../components/EmailSubscribe.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
-import RssSubscribe from "../../components/RssSubscribe.astro";
 import SupportCta from "../../components/SupportCta.astro";
+import WeeklySidebar from "../../components/WeeklySidebar.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { taxonomySlug } from "../../utils/content";
@@ -29,7 +28,8 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
 ---
 
 <SiteLayout title={`第 ${issue.data.issue} 期 · ${issue.data.title} | ${SITE_TITLE}`} description={issue.data.description ?? issue.data.title} type="article">
-  <article class="weekly-article">
+  <div class="weekly-detail-layout">
+    <article class="weekly-article">
     <header class="weekly-head">
       <nav aria-label="面包屑" class="weekly-nav">
         <span class="weekly-nav-crumb"><a href={withBase("/weekly/")}>{PAGE_COPY.weekly.title}</a><span>/</span><span>第 {issue.data.issue} 期</span></span>
@@ -67,14 +67,6 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
 
     <div class="prose content-prose weekly-body"><Content /></div>
 
-    <section class="weekly-subscribe-box" aria-label="订阅周刊">
-      <div class="weekly-subscribe-head">
-        <h2>订阅 {PAGE_COPY.weekly.title}</h2>
-        <RssSubscribe />
-      </div>
-      <EmailSubscribe />
-    </section>
-
     <nav class="weekly-pager" aria-label="上一期与下一期">
       {prevIssue && (
         <a class="weekly-pager-link prev" href={withBase(`/weekly/${prevIssue.id}/`)}>
@@ -96,10 +88,13 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
       <a href={withBase("/weekly/")}>← 全部周刊</a>
       <a href={withBase("/blog/")}>看文章 →</a>
     </footer>
-  </article>
+    </article>
+    <WeeklySidebar />
+  </div>
 </SiteLayout>
 
 <style>
+  .weekly-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 2.5rem; align-items: start; }
   .weekly-article { width: var(--reading-max-width); max-width: 100%; margin: 0 auto; }
 
   .weekly-head { margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
@@ -140,10 +135,6 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
   .weekly-items li a:hover .weekly-item-title { color: var(--a1); }
   .weekly-item-note { display: block; margin-top: .1rem; color: var(--ink2); font-size: .8125rem; line-height: 1.65; }
 
-  .weekly-subscribe-box { margin: 2.5rem 0 0; padding: 1.2rem 1.35rem; border: 1px solid var(--line); background: var(--bg2); display: grid; gap: .85rem; }
-  .weekly-subscribe-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; flex-wrap: wrap; }
-  .weekly-subscribe-head h2 { margin: 0; font-size: 1rem; }
-  .weekly-subscribe-box :global(.email-subscribe) { max-width: 360px; }
   .weekly-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2.5rem; }
   .weekly-pager-link { display: flex; flex-direction: column; gap: .35rem; padding: 1rem 1.1rem; border: 1px solid var(--line); background: var(--card); text-decoration: none; transition: border-color .15s ease; }
   .weekly-pager-link:hover { border-color: var(--a1); }
@@ -154,6 +145,9 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
   .weekly-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
   .weekly-foot-actions { display: inline-flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
 
+  @media (max-width: 900px) {
+    .weekly-detail-layout { grid-template-columns: 1fr; gap: 2rem; }
+  }
   @media (max-width: 560px) {
     .weekly-items li a { gap: .6rem; }
     .weekly-nav-crumb { flex-wrap: wrap; }

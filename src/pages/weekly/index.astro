@@ -1,8 +1,8 @@
 ---
 import { getCollection } from "astro:content";
-import EmailSubscribe from "../../components/EmailSubscribe.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import WeeklySidebar from "../../components/WeeklySidebar.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { withBase } from "../../utils/withBase";
@@ -10,9 +10,6 @@ import { withBase } from "../../utils/withBase";
 const issues = (await getCollection("weekly")).sort(
   (a, b) => b.data.issue - a.data.issue,
 );
-const tagMap = new Map<string, number>();
-for (const issue of issues) for (const tag of issue.data.tags ?? []) tagMap.set(tag, (tagMap.get(tag) ?? 0) + 1);
-const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
 ---
 
 <SiteLayout title={`${PAGE_COPY.weekly.title} | ${SITE_TITLE}`} description={PAGE_COPY.weekly.description}>
@@ -52,34 +49,7 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
       )}
     </section>
 
-    <aside class="weekly-sidebar">
-      <section class="weekly-panel">
-        <h2 class="weekly-panel-title">订阅</h2>
-        <div class="weekly-subscribe">
-          <div class="subscribe-method subscribe-method-row">
-            <p class="subscribe-method-label">RSS 订阅</p>
-            <button type="button" class="rss-button" data-copy-rss>复制链接</button>
-          </div>
-          <div class="subscribe-method">
-            <EmailSubscribe />
-          </div>
-        </div>
-      </section>
-      {tags.length > 0 && (
-        <section class="weekly-panel">
-          <h2 class="weekly-panel-title">标签</h2>
-          <div class="weekly-panel-tags">
-            {tags.map(([tag, count]) => (
-              <a href={withBase(`/weekly/tags/${encodeURIComponent(tag)}/`)}>{tag} <small>{count}</small></a>
-            ))}
-          </div>
-        </section>
-      )}
-      <section class="weekly-panel">
-        <h2 class="weekly-panel-title">换一栏</h2>
-        <p class="weekly-panel-note"><a href={withBase("/blog/")}>文章</a> · <a href={withBase("/blog/years/")}>归档</a></p>
-      </section>
-    </aside>
+    <WeeklySidebar />
   </div>
 </SiteLayout>
 
@@ -90,22 +60,6 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     gap: 2.5rem;
     align-items: start;
   }
-  .weekly-subscribe { display: grid; gap: .9rem; }
-  .subscribe-method { display: grid; gap: .35rem; }
-  .subscribe-method-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-  .subscribe-method + .subscribe-method { padding-top: .9rem; border-top: 1px dashed var(--line2); }
-  .subscribe-method-label { margin: 0; color: var(--ink); font-family: var(--font-family-mono); font-size: .6875rem; letter-spacing: .04em; }
-  .rss-button {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 2rem; min-width: 5.5rem; padding: 0 .7rem;
-    border: 1px solid var(--a1); border-radius: 3px;
-    background: var(--a1); color: var(--bg);
-    font-family: var(--font-family-text); font-size: .75rem; font-weight: 500;
-    text-decoration: none; white-space: nowrap; cursor: pointer;
-    transition: background .15s ease, border-color .15s ease;
-  }
-  .rss-button:hover { background: #8f3216; border-color: #8f3216; }
-  .weekly-subscribe :global(.email-row button) { min-width: 5.5rem; }
   .weekly-empty {
     margin: 0;
     padding: 2.5rem 0;
@@ -180,30 +134,12 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
   .weekly-tags a:hover { color: var(--a1); }
   .weekly-meta > span { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; white-space: nowrap; }
 
-  .weekly-sidebar { position: sticky; top: 5rem; display: grid; gap: 1.5rem; }
-  .weekly-panel { padding-top: .85rem; border-top: 1px solid var(--line); }
-  .weekly-panel-title {
-    margin: 0 0 .5rem;
-    color: var(--ink);
-    font-family: var(--font-family-mono);
-    font-size: .7rem;
-    font-weight: 500;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-  }
-  .weekly-panel-note { margin: .55rem 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
-  .weekly-panel-tags { display: flex; flex-wrap: wrap; gap: .3rem .6rem; }
-  .weekly-panel-tags a { color: var(--ink2); font-size: .8125rem; }
-  .weekly-panel-tags a:hover { color: var(--a1); }
-  .weekly-panel-tags small { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
 
   @media (max-width: 900px) {
     .weekly-layout { grid-template-columns: 1fr; gap: 2rem; }
-    .weekly-sidebar { position: static; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
   }
   @media (max-width: 560px) {
     .weekly-item { grid-template-columns: 128px minmax(0, 1fr); gap: .9rem; padding: 1.1rem 0; }
     .weekly-title { font-size: 1rem; }
-    .weekly-sidebar { grid-template-columns: 1fr; }
   }
 </style>

@@ -138,12 +138,13 @@ const summaryOf = (title: string, description: string) => {
   .links-line a { font-weight:500; }
   .links-line span { margin:0 .5rem; color:var(--muted); }
 
-  .home-projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 0 0 2.75rem; }
-  .home-project { display: flex; flex-direction: column; gap: .55rem; min-width: 0; color: var(--ink); text-decoration: none; }
-  .home-project-cover { display: block; aspect-ratio: 4 / 3; border: 1px solid var(--line); background: var(--bg2); overflow: hidden; }
-  .home-project-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .2s ease; }
-  .home-project:hover .home-project-cover img { transform: scale(1.02); }
-  .home-project-title { font-size: .8125rem; font-weight: 500; line-height: 1.5; }
+  .home-projects { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; margin: 0 0 2.75rem; }
+  .home-project { display: flex; flex-direction: column; gap: .55rem; width: 190px; min-width: 0; color: var(--ink); text-decoration: none; }
+  .home-project-cover { display: block; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: 3px; background: var(--bg2); overflow: hidden; transition: border-color .2s ease, transform .22s ease; }
+  .home-project-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .28s ease; }
+  .home-project:hover .home-project-cover { border-color: var(--a1); transform: translateY(-2px); }
+  .home-project:hover .home-project-cover img { transform: scale(1.06); }
+  .home-project-title { font-size: .8125rem; font-weight: 500; line-height: 1.5; transition: color .15s ease; }
   .home-project:hover .home-project-title { color: var(--a1); }
   .columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3rem; }
   .column { min-width:0; }
@@ -180,6 +181,8 @@ const summaryOf = (title: string, description: string) => {
 
   @media (max-width:760px) {
     .columns { grid-template-columns:1fr; gap:2.25rem; }
+    .home-projects { gap: .75rem 1rem; }
+    .home-project { width: calc((100% - 1rem) / 2); }
   }
   @media (max-width:440px) {
     .card-row.has-cover .card-link { grid-template-columns:104px minmax(0,1fr); gap:.75rem; }
