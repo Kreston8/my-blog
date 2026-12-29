@@ -32,3 +32,30 @@ const { title, description, lang = "zh-CN", image, type = "website" } = Astro.pr
     <CodeCopy />
   </body>
 </html>
+
+<script>
+  // 阅读次数：给带 data-view-path 的元素报到（+1）并回填数字；没有这类元素的页面直接跳过。
+  const viewHolders = Array.from(document.querySelectorAll<HTMLElement>("[data-view-path]"));
+  const formatViews = (value: number) => value.toLocaleString("zh-CN");
+
+  viewHolders.forEach(async (holder) => {
+    const path = holder.dataset.viewPath;
+    const endpoint = holder.dataset.viewEndpoint ?? "/api/views";
+    if (!path) return;
+    try {
+      const response = await fetch(`${endpoint}?path=${encodeURIComponent(path)}`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      const count = Number(data?.count);
+      if (!Number.isFinite(count)) return;
+      const target = holder.querySelector<HTMLElement>("[data-view-count]");
+      if (target) target.textContent = formatViews(count);
+      holder.hidden = false;
+    } catch {
+      // 计数服务不可用（本地静态预览、离线）就保持隐藏。
+    }
+  });
+</script>
