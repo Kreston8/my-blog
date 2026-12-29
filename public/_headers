@@ -1,0 +1,3 @@
+# giscus 在跨域 iframe 里加载自定义主题，需要允许跨域读取这两个 CSS
+/giscus/*
+  Access-Control-Allow-Origin: *

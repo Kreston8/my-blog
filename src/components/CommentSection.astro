@@ -25,7 +25,6 @@ const themeDark = COMMENTS.themeDark ?? 'dark';
 			data-theme-light={themeLight}
 			data-theme-dark={themeDark}
 		>
-			<h2>评论</h2>
 			{
 				isConfigured ? (
 					<script is:inline>
@@ -53,7 +52,7 @@ const themeDark = COMMENTS.themeDark ?? 'dark';
 							script.setAttribute('data-category-id', categoryId);
 							script.setAttribute('data-mapping', mapping);
 							script.setAttribute('data-strict', '0');
-							script.setAttribute('data-reactions-enabled', '1');
+							script.setAttribute('data-reactions-enabled', '0');
 							script.setAttribute('data-emit-metadata', '0');
 							script.setAttribute('data-input-position', 'top');
 							script.setAttribute('data-theme', getTheme());
@@ -102,7 +101,6 @@ const themeDark = COMMENTS.themeDark ?? 'dark';
 <style>
 	.comments {
 		margin-top: 2rem;
-		padding-top: 1rem;
 		width: 100%;
 		min-width: 0;
 		overflow-x: clip;
@@ -117,10 +115,6 @@ const themeDark = COMMENTS.themeDark ?? 'dark';
 		width: 100%;
 		max-width: 100%;
 		min-width: 0;
-	}
-	.comments h2 {
-		margin: 0 0 0.75rem;
-		font-size: var(--text-lg);
 	}
 	.comments-hint {
 		margin: 0;

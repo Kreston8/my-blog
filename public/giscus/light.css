@@ -1,0 +1,8 @@
+/* kreston8.xyz — giscus 浅色主题：沿用官方 light_protanopia，只把评论数标题放大一号。 */
+@import url("https://giscus.app/themes/light_protanopia.css");
+
+.gsc-comments-count,
+.gsc-comments-count-separator {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}

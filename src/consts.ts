@@ -93,6 +93,7 @@ export interface Project {
   repo: string;
   repoLabel: string;
   release?: string;
+  website?: string;
   chips: string[];
   releaseDate?: string;
   highlights: string[];
@@ -170,27 +171,30 @@ export const PROJECTS: Project[] = [
     id: "nl2sql-mini",
     title: "nl2sql-mini",
     category: "数据库 / AI",
-    excerpt: "约 500 行 Python 的最小 NL2SQL：自然语言 → 提取 SQLite Schema → 调 LLM 生成 SQL → 只读执行，报错自动回喂重试。以源码形式公开发布。",
+    excerpt: "约 430 行 Python 的最小 NL2SQL：一句中文问题 → 读 SQLite 表结构 → 调 LLM 生成一条 SELECT → 校验只读并执行，报错回喂重试一次。Gradio 单页界面，v1.0.0 已发布。",
     cover: "/projects/nl2sql-mini-flow.jpg",
     repo: "https://github.com/Kreston8/nl2sql-mini",
     repoLabel: "Kreston8/nl2sql-mini",
-    chips: ["Python", "FastAPI", "SQLite", "LLM"],
-    highlights: ["约 500 行代码", "只允许 SELECT", "本地运行 · 无埋点"],
+    release: "https://github.com/Kreston8/nl2sql-mini/releases/latest",
+    website: "https://nl2sql-mini.kreston8.xyz/zh/",
+    releaseDate: "2026-12-29",
+    chips: ["Python", "SQLite", "Gradio", "LLM"],
+    highlights: ["v1.0.0 已发布", "约 430 行 Python", "只放行 SELECT / WITH"],
     sections: [
       {
-        heading: "发布说明",
-        body: "以源码形式公开发布，用于本地学习与实验，不提供托管服务、不采集用户数据，也不依赖任何特定厂商的闭源平台。仓库提供依赖清单、示例数据初始化脚本与 curl 验证命令。",
+        heading: "上线发布",
+        body: "v1.0.0 已在 GitHub Releases 发布，以源码形式提供，用于本地学习与实验，不提供托管服务、不采集用户数据。官网 nl2sql-mini.kreston8.xyz（中文 / English）与重写后的 README 同步上线，仓库附 MIT 许可。",
       },
       {
         heading: "工作原理",
-        body: "schema.py 提取 SQLite 建表语句与每张表前 3 行示例数据拼成精简 Prompt，避免整库塞入；sql_gen.py 调用任意 OpenAI 兼容接口生成 SQL；executor.py 做安全检查，只允许 SELECT 执行；若报错，把错误信息回喂 LLM 自动重试一次，最后以 JSON 返回。",
+        body: "schema.py 只列 sqlite_master 表名与 PRAGMA table_info 的列名、类型，不读任何数据行；sql_gen.py 把表结构、固定的表关系与两条业务规则（销售额只算 status='已完成'、明细加 LIMIT 1000）交给任意 OpenAI 兼容接口，temperature 0.1、max_tokens 500，429 等 2 秒、空输出等 1 秒，最多 5 次；executor.py 要求 SELECT / WITH 开头并拦截写操作关键词，以 PRAGMA query_only 执行、最多返回 1000 行；web.py 在报错时把 SQLite 错误回喂给模型重试一次，再把生成的 SQL、结果表与状态显示在 Gradio 页面上。",
       },
       {
         heading: "边界与隐私",
-        body: "仅本地运行；输入的自然语言、表结构与生成的 SQL 会发送给你自己配置的 LLM 接口，本项目不额外上传任何数据。示例数据由 init_db.py 生成，不含真实个人信息；不要把生产库或敏感表直接接入未经验证的 LLM。",
+        body: "仅本地运行，离开本机的只有问题、表结构字符串与重试时的 SQLite 报错，不发送数据行。只读防护是关键词扫描加只读连接，不是沙箱；业务规则写死在 Prompt 里；没有 HTTP API，唯一入口是 web.py 起的 Gradio 页面（0.0.0.0:7860，同一局域网也能访问）。示例数据由 init_db.py 随机生成，不含真实个人信息。",
       },
     ],
-    legal: "独立的非商业开源实验，与 DB-GPT、DeepSeek、OpenAI、通义千问等任何项目或厂商无隶属、背书或赞助关系；相关名称仅用于说明技术栈，商标归各自权利人所有。仓库不含第三方闭源代码、Logo 或付费素材。",
+    legal: "独立的非商业开源实验，与 DB-GPT、DeepSeek、OpenAI、智谱、通义千问等任何项目或厂商无隶属、背书或赞助关系；相关名称仅用于说明技术栈，商标归各自权利人所有。仓库不含第三方闭源代码、Logo 或付费素材；界面截图来自本地运行，只使用随机示例数据。",
   },
 ];
 
@@ -264,7 +268,8 @@ export const COMMENTS = {
   category: "Announcements",
   categoryId: "DIC_kwDOTjO1Rc4DB_Zg",
   mapping: "pathname",
-  themeLight: "light_protanopia",
-  themeDark: "transparent_dark",
+  // 自定义主题：在官方主题上只改了评论数标题的字号，文件在 public/giscus/
+  themeLight: `${SITE_URL}/giscus/light.css`,
+  themeDark: `${SITE_URL}/giscus/dark.css`,
   lang: "zh-CN",
 } as const;

@@ -225,7 +225,6 @@ html.dark .content-prose .astro-code,html.dark .content-prose .astro-code span {
 .exchange-section h2 { margin:0 0 .6rem; font-family:var(--font-family-mono); font-size:.7rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 .exchange-section pre { width:100%; margin:0; }
 .reading-column { width:var(--reading-max-width); max-width:100%; }
-.comments { margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--line); }
 
 /* ---------- responsive ---------- */
 
