@@ -4,13 +4,32 @@ import type { CollectionEntry } from "astro:content";
 import BlogSidebar from "../components/BlogSidebar.astro";
 import CommentSection from "../components/CommentSection.astro";
 import FormattedDate from "../components/FormattedDate.astro";
+import SupportCta from "../components/SupportCta.astro";
 import { collectionPath, estimateReadingMinutes, tagPath } from "../utils/content";
 import { withBase } from "../utils/withBase";
 import SiteLayout from "./SiteLayout.astro";
 
 type BlogPostData = CollectionEntry<"blog">["data"];
-interface Props extends BlogPostData { body?: string; enableComments?: boolean }
-const { title, description, pubDate, updatedDate, heroImage, collection, tags = [], body = "", enableComments = false } = Astro.props;
+type PagerPost = { id: string; title: string };
+interface Props extends BlogPostData {
+  body?: string;
+  enableComments?: boolean;
+  prevPost?: PagerPost | null;
+  nextPost?: PagerPost | null;
+}
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  heroImage,
+  collection,
+  tags = [],
+  body = "",
+  enableComments = false,
+  prevPost = null,
+  nextPost = null,
+} = Astro.props;
 ---
 
 <SiteLayout title={title} description={description} image={heroImage} type="article">
@@ -24,17 +43,40 @@ const { title, description, pubDate, updatedDate, heroImage, collection, tags = 
         {tags.length > 0 && <div class="tags">{tags.map((tag) => <a href={withBase(tagPath(tag))}>#{tag}</a>)}</div>}
       </header>
       {heroImage && <div class="hero-image"><Image width={720} height={360} src={heroImage} alt={title} /></div>}
-      <div class="prose content-prose"><slot />{enableComments && <CommentSection />}</div>
+      <div class="prose content-prose"><slot /></div>
+
+      {(prevPost || nextPost) && (
+        <div class="post-tail">
+          <nav class="post-pager" aria-label="上一篇与下一篇">
+            {prevPost && (
+              <a class="post-pager-link prev" href={withBase(`/blog/${prevPost.id}/`)}>
+                <span class="post-pager-label">← 上一篇</span>
+                <span class="post-pager-title">{prevPost.title}</span>
+              </a>
+            )}
+            {nextPost && (
+              <a class="post-pager-link next" href={withBase(`/blog/${nextPost.id}/`)}>
+                <span class="post-pager-label">下一篇 →</span>
+                <span class="post-pager-title">{nextPost.title}</span>
+              </a>
+            )}
+          </nav>
+          <SupportCta />
+        </div>
+      )}
+      {!prevPost && !nextPost && <div class="post-tail"><SupportCta /></div>}
+
+      {enableComments && <div class="prose content-prose"><CommentSection /></div>}
     </article>
     <BlogSidebar />
   </div>
 </SiteLayout>
 <style>
-  .post-header,.prose { width:var(--reading-max-width); max-width:100%; margin-right:auto; margin-left:auto; }
+  .post-header,.prose,.post-tail { width:var(--reading-max-width); max-width:100%; margin-right:auto; margin-left:auto; }
   .post-header { margin-bottom:1.75rem; padding-bottom:1.25rem; border-bottom:1px solid var(--line); }
-  nav { display:flex; margin-bottom:.6rem; gap:.4rem; color:var(--muted); font-size:.75rem; }
-  nav a { color:var(--muted); }
-  nav a:hover { color:var(--a1); }
+  .post-header nav { display:flex; margin-bottom:.6rem; gap:.4rem; color:var(--muted); font-size:.75rem; }
+  .post-header nav a { color:var(--muted); }
+  .post-header nav a:hover { color:var(--a1); }
   h1 { min-width:0; margin:0; font-family:var(--font-family-serif); font-size:clamp(26px,3.4vw,34px); font-weight:600; line-height:1.28; letter-spacing:-.02em; overflow-wrap:anywhere; }
   .description { margin:.6rem 0 0; color:var(--ink2); font-size:.875rem; line-height:1.7; }
   .meta,.tags { display:flex; margin-top:.7rem; flex-wrap:wrap; gap:.25rem .9rem; color:var(--muted); font-family:var(--font-family-mono); font-size:.7rem; }
@@ -44,4 +86,18 @@ const { title, description, pubDate, updatedDate, heroImage, collection, tags = 
   .hero-image { margin-bottom:1.75rem; }
   .hero-image img { width:100%; border-radius:4px; }
   .hero-image {width: var(--reading-max-width); max-width: 100%; margin: 0 auto;}
+
+  /* 文末：上一篇/下一篇 + 赞赏，和周刊详情页同一套样式 */
+  .post-pager { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1rem; margin-top:2.5rem; }
+  .post-pager-link { display:flex; flex-direction:column; gap:.35rem; padding:1rem 1.1rem; border:1px solid var(--line); background:var(--card); text-decoration:none; transition:border-color .15s ease; }
+  .post-pager-link:hover { border-color:var(--a1); }
+  .post-pager-link.next { grid-column:2; text-align:right; }
+  .post-pager-label { color:var(--a1); font-family:var(--font-family-mono); font-size:.6875rem; }
+  .post-pager-title { color:var(--ink); font-size:.875rem; font-weight:500; line-height:1.5; }
+  .post-pager-link:hover .post-pager-title { color:var(--a1); }
+
+  @media (max-width:560px) {
+    .post-pager { grid-template-columns:1fr; }
+    .post-pager-link.next { grid-column:auto; text-align:left; }
+  }
 </style>

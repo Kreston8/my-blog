@@ -83,11 +83,6 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
     </nav>
 
     <SupportCta />
-
-    <footer class="weekly-foot">
-      <a href={withBase("/weekly/")}>← 全部周刊</a>
-      <a href={withBase("/blog/")}>看文章 →</a>
-    </footer>
     </article>
     <WeeklySidebar />
   </div>
@@ -100,7 +95,6 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
   .weekly-head { margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
   .weekly-nav { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; color: var(--muted); font-size: .75rem; }
   .weekly-nav-crumb { display: flex; gap: .4rem; }
-  .weekly-nav-actions { display: inline-flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
   .weekly-nav a { color: var(--muted); }
   .weekly-nav a:hover { color: var(--a1); }
   .weekly-kicker { margin: 0; color: var(--a1); font-family: var(--font-family-mono); font-size: .6875rem; letter-spacing: .06em; }
@@ -142,8 +136,6 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
   .weekly-pager-label { color: var(--a1); font-family: var(--font-family-mono); font-size: .6875rem; }
   .weekly-pager-title { color: var(--ink); font-size: .875rem; font-weight: 500; line-height: 1.5; }
   .weekly-pager-link:hover .weekly-pager-title { color: var(--a1); }
-  .weekly-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .8125rem; }
-  .weekly-foot-actions { display: inline-flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
 
   @media (max-width: 900px) {
     .weekly-detail-layout { grid-template-columns: 1fr; gap: 2rem; }

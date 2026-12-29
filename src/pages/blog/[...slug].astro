@@ -2,19 +2,31 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import BlogPost from "../../layouts/BlogPost.astro";
 
+type PagerPost = { id: string; title: string };
+
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map((post) => ({
+  // 按发布时间升序排，便于取「上一篇（更早）」与「下一篇（更新）」。
+  const posts = (await getCollection("blog")).sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: post,
+    props: {
+      post,
+      prevPost: index > 0 ? { id: posts[index - 1].id, title: posts[index - 1].data.title } : null,
+      nextPost: index < posts.length - 1 ? { id: posts[index + 1].id, title: posts[index + 1].data.title } : null,
+    },
   }));
 }
-type Props = CollectionEntry<"blog">;
 
-const post = Astro.props;
+type Props = {
+  post: CollectionEntry<"blog">;
+  prevPost: PagerPost | null;
+  nextPost: PagerPost | null;
+};
+
+const { post, prevPost, nextPost } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BlogPost {...post.data} body={post.body ?? ""} enableComments={post.data.enableComments ?? true}>
+<BlogPost {...post.data} body={post.body ?? ""} enableComments={post.data.enableComments ?? true} prevPost={prevPost} nextPost={nextPost}>
   <Content />
 </BlogPost>
