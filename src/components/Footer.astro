@@ -16,6 +16,11 @@ const year = new Date().getFullYear();
             <span class="sr-only">{link.label}</span>
             <SocialIcon icon={link.icon} />
           </button>
+        ) : link.icon === "social/email" ? (
+          <button type="button" data-copy-value={link.href.replace("mailto:", "")} data-copy-message="已复制邮箱地址" title="复制邮箱地址">
+            <span class="sr-only">{link.label}</span>
+            <SocialIcon icon={link.icon} />
+          </button>
         ) : (
           <a href={link.href} target="_blank" rel="noopener noreferrer">
             <span class="sr-only">{link.label}</span>
@@ -93,12 +98,15 @@ const year = new Date().getFullYear();
     }
   };
   document.addEventListener("click", async (event) => {
-    const target = event.target instanceof Element ? event.target.closest("[data-copy-rss]") : null;
+    const target = event.target instanceof Element ? event.target.closest("[data-copy-rss], [data-copy-value]") : null;
     if (!target) return;
     event.preventDefault();
-    const rssUrl = new URL("/rss.xml", window.location.origin).href;
-    const ok = await copyText(rssUrl);
-    showToast(ok ? "已复制订阅链接" : `复制失败，请手动复制 ${rssUrl}`, target);
+    const isRss = target.hasAttribute("data-copy-rss");
+    const value = isRss ? new URL("/rss.xml", window.location.origin).href : target.getAttribute("data-copy-value") ?? "";
+    if (!value) return;
+    const message = isRss ? "已复制订阅链接" : target.getAttribute("data-copy-message") ?? "已复制";
+    const ok = await copyText(value);
+    showToast(ok ? message : `复制失败，请手动复制 ${value}`, target);
   });
 </script>
 
