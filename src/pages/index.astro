@@ -30,7 +30,6 @@ const summaryOf = (title: string, description: string) => {
 
 <SiteLayout title={`${SITE_TITLE} · 数据库与运维`} description={SITE_DESCRIPTION}>
   <section class="lede">
-    <p class="kicker">KRESTON8 · NOTES &amp; BUILDS</p>
     <h1>种一棵树最好的时间，<br />是十年前，其次是现在。</h1>
     <p class="lead">
       数据库与运维，顺手做点小工具。这里记录可复现的实验、能直接下载的成品，以及每周值得留下的一两件事。
@@ -124,11 +123,7 @@ const summaryOf = (title: string, description: string) => {
 </SiteLayout>
 
 <style>
-  .lede { padding: 2.25rem 0 3rem; }
-  .kicker {
-    margin:0 0 1rem; color:var(--a1);
-    font-family:var(--font-family-mono); font-size:.6875rem; letter-spacing:.16em;
-  }
+  .lede { padding: .75rem 0 2.5rem; }
   .lede h1 {
     margin:0; font-family:var(--font-family-serif);
     font-size:clamp(34px,4.6vw,54px); font-weight:600; line-height:1.2; letter-spacing:-.02em;
