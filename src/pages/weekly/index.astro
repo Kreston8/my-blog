@@ -17,9 +17,7 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
 ---
 
 <SiteLayout title={`${PAGE_COPY.weekly.title} | ${SITE_TITLE}`} description={PAGE_COPY.weekly.description}>
-  <PageHeader title={PAGE_COPY.weekly.title} description={PAGE_COPY.weekly.description} meta={`${issues.length} 期`} description-action>
-    <RssSubscribe slot="description-action" />
-  </PageHeader>
+  <PageHeader title={PAGE_COPY.weekly.title} description={PAGE_COPY.weekly.description} meta={`${issues.length} 期`} />
 
   <div class="weekly-layout">
     <section>
@@ -59,10 +57,14 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
       <section class="weekly-panel">
         <h2 class="weekly-panel-title">订阅</h2>
         <div class="weekly-subscribe">
-          <RssSubscribe />
-          <EmailSubscribe />
+          <div class="subscribe-method">
+            <p class="subscribe-method-label">RSS 订阅</p>
+            <RssSubscribe />
+          </div>
+          <div class="subscribe-method">
+            <EmailSubscribe />
+          </div>
         </div>
-        <p class="weekly-panel-note">只推送周刊新期，不含文章。</p>
       </section>
       {tags.length > 0 && (
         <section class="weekly-panel">
@@ -89,7 +91,11 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
     gap: 2.5rem;
     align-items: start;
   }
-  .weekly-subscribe { display: grid; gap: .65rem; }
+  .weekly-subscribe { display: grid; gap: .9rem; }
+  .subscribe-method { display: grid; gap: .35rem; }
+  .subscribe-method + .subscribe-method { padding-top: .9rem; border-top: 1px dashed var(--line2); }
+  .subscribe-method-label { margin: 0; color: var(--ink); font-family: var(--font-family-mono); font-size: .6875rem; letter-spacing: .04em; }
+  .weekly-subscribe :global(.rss-subscribe) { width: 100%; justify-content: flex-start; min-height: 2rem; }
   .weekly-empty {
     margin: 0;
     padding: 2.5rem 0;
