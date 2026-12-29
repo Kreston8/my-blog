@@ -150,7 +150,7 @@ items:                    # 本期条目，按日期倒序展示
 - 文章与 About：`src/content/`
 - 颜色、字体、间距和布局密度：`src/styles/global.css`
 - 页面结构：`src/pages/`、`src/layouts/`、`src/components/`
-- 导航页站点图标：`public/nav-icons/` 与 `src/data/nav-icons.json`，由 `python scripts/fetch_nav_icons.py` 抓取各站 favicon 生成（需要 Pillow；新增条目后跑一次即可；抓不到的站点在页面上退回线性图标）
+- 导航页图标：`public/nav-icons/` 与 `src/data/nav-icons.json`，由 `python scripts/fetch_nav_icons.py` 抓取生成（需要 Pillow，SVG 图标还需要本地 Node + sharp）。key 规则：普通站点用域名，GitHub 上的项目按 `github.com/<owner>/<repo>` 单独取它自己的头像或官网 favicon（不再是统一的 GitHub logo，清单见脚本里的 `SOURCES`）；页面上直接显示原图标、不套底框，抓不到的退回线性图标。新增条目后跑一次脚本即可
 
 优先通过配置和内容完成定制，只有需要改变结构时才修改组件或布局。
 
