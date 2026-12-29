@@ -34,49 +34,71 @@ const { title, description, lang = "zh-CN", image, type = "website" } = Astro.pr
 </html>
 
 <script>
-  // 阅读次数：给带 data-view-path 的元素报到（+1）并回填数字；没有这类元素的页面直接跳过。
-  const viewHolders = Array.from(document.querySelectorAll<HTMLElement>("[data-view-path]"));
+  // 阅读次数。规则：详情页每次加载（含刷新）按 PV +1；列表页只读取同一个数、不累加。
+  // 从详情页返回列表（bfcache）或切回标签页时重新读一次，保证两处显示一致。
   const formatViews = (value: number) => value.toLocaleString("zh-CN");
+  const viewHolders = Array.from(document.querySelectorAll<HTMLElement>("[data-view-path]"));
 
-  viewHolders.forEach(async (holder) => {
+  const paintViews = (holder: HTMLElement, count: number) => {
+    const target = holder.querySelector<HTMLElement>("[data-view-count]");
+    if (target) target.textContent = formatViews(count);
+    holder.hidden = false;
+  };
+
+  const countView = async (holder: HTMLElement, hit: boolean) => {
     const path = holder.dataset.viewPath;
     const endpoint = holder.dataset.viewEndpoint ?? "/api/views";
     if (!path) return;
     try {
       const response = await fetch(`${endpoint}?path=${encodeURIComponent(path)}`, {
-        method: "POST",
+        method: hit ? "POST" : "GET",
+        cache: "no-store",
         headers: { Accept: "application/json" },
       });
       if (!response.ok) return;
       const data = await response.json();
       const count = Number(data?.count);
-      if (!Number.isFinite(count)) return;
-      const target = holder.querySelector<HTMLElement>("[data-view-count]");
-      if (target) target.textContent = formatViews(count);
-      holder.hidden = false;
+      if (Number.isFinite(count)) paintViews(holder, count);
     } catch {
       // 计数服务不可用（本地静态预览、离线）就保持隐藏。
     }
+  };
+
+  // 首屏：详情页的计数元素各 +1。
+  viewHolders.forEach((holder) => countView(holder, true));
+
+  // 从 bfcache 回来的详情页不算新的浏览，只把数字重新读一遍。
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    viewHolders.forEach((holder) => countView(holder, false));
   });
 
-  // 列表里的阅读次数：带 data-view-read 的徽标共用一次批量查询，只读不累加。
+  // 列表徽标：一次批量读取，只读不累加。
   const readers = Array.from(document.querySelectorAll<HTMLElement>("[data-view-read]"));
-  if (readers.length > 0) {
-    const endpoint = readers[0].dataset.viewEndpoint ?? "/api/views";
-    const paths = Array.from(new Set(readers.map((el) => el.dataset.viewRead).filter(Boolean))) as string[];
-    const query = paths.map((path) => `path=${encodeURIComponent(path)}`).join("&");
-    fetch(`${endpoint}/batch?${query}`, { headers: { Accept: "application/json" } })
+  const readEndpoint = readers[0]?.dataset.viewEndpoint ?? "/api/views";
+  const readPaths = Array.from(new Set(readers.map((el) => el.dataset.viewRead).filter(Boolean))) as string[];
+
+  const loadListCounts = () => {
+    if (readers.length === 0) return;
+    const query = readPaths.map((path) => `path=${encodeURIComponent(path)}`).join("&");
+    fetch(`${readEndpoint}/batch?${query}`, { cache: "no-store", headers: { Accept: "application/json" } })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         const counts: Record<string, number> = data?.counts ?? {};
         readers.forEach((el) => {
           const count = Number(counts[el.dataset.viewRead ?? ""]);
-          if (!Number.isFinite(count)) return;
-          const target = el.querySelector<HTMLElement>("[data-view-count]");
-          if (target) target.textContent = formatViews(count);
-          el.hidden = false;
+          if (Number.isFinite(count)) paintViews(el, count);
         });
       })
       .catch(() => {});
-  }
+  };
+
+  loadListCounts();
+  // 从详情页返回（bfcache）或切回这个标签页时重读，和详情页保持一致。
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) loadListCounts();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") loadListCounts();
+  });
 </script>
