@@ -8,7 +8,7 @@ const year = new Date().getFullYear();
   <div class="footer-inner">
     <div class="footer-left">
       <p>© {year} {COPYRIGHT_NAME} · 使用 Astro 构建</p>
-      <button id="support-open" class="support-link" type="button">♡ {SUPPORT.label}</button>
+      <button id="support-open" class="support-link" type="button" data-support-open>♡ {SUPPORT.label}</button>
     </div>
     <div class="social-links">
       {SOCIAL_LINKS.map((link) => (
@@ -41,8 +41,9 @@ const year = new Date().getFullYear();
 
 <script>
   const supportDialog = document.getElementById("support-dialog") as HTMLDialogElement | null;
-  const supportOpen = document.getElementById("support-open");
-  supportOpen?.addEventListener("click", () => supportDialog?.showModal());
+  document.querySelectorAll("[data-support-open]").forEach((button) => {
+    button.addEventListener("click", () => supportDialog?.showModal());
+  });
   supportDialog?.addEventListener("click", (event) => {
     if (event.target === supportDialog) supportDialog.close();
   });
@@ -102,8 +103,8 @@ const year = new Date().getFullYear();
   .support-codes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
   .support-codes figure { margin:0; text-align:center; }
   .support-codes img {
-    display:block; width:100%; aspect-ratio:1 / 1; object-fit:contain;
-    border:1px solid var(--line); background:#fff; padding:.45rem;
+    display:block; width:100%; aspect-ratio:3 / 4; object-fit:contain;
+    border:1px solid var(--line); background:#fff; padding:.3rem;
   }
   .support-codes figcaption { margin-top:.5rem; color:var(--ink2); font-family:var(--font-family-mono); font-size:.6875rem; }
   @media (max-width:900px) { .site-footer { max-width:calc(100% - 2rem); } }

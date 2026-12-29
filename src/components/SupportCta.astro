@@ -1,0 +1,45 @@
+---
+import { SUPPORT } from "../consts";
+---
+
+<div class="support-cta">
+  <button class="support-cta-button" type="button" data-support-open aria-label="打开赞赏收款码">
+    <span class="support-smiley" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="8.5" cy="10" r="1" fill="currentColor" />
+        <circle cx="15.5" cy="10" r="1" fill="currentColor" />
+        <path d="M8 14c1.2 1.7 2.6 2.5 4 2.5s2.8-.8 4-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+    </span>
+    <span class="support-cta-text">{SUPPORT.note}</span>
+  </button>
+</div>
+
+<style>
+  .support-cta {
+    margin: 2.5rem 0 0;
+    padding: 1.25rem 0;
+    text-align: center;
+    border-top: 1px solid var(--line2);
+    border-bottom: 1px solid var(--line2);
+  }
+  .support-cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    padding: .4rem .7rem;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-family-text);
+    font-size: .8125rem;
+    cursor: pointer;
+    transition: color .15s ease, background .15s ease;
+  }
+  .support-cta-button:hover { color: var(--a1); background: var(--bg2); }
+  .support-smiley { display: inline-flex; color: var(--a1); }
+  .support-cta-text { line-height: 1.5; }
+</style>

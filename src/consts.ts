@@ -18,8 +18,8 @@ export const EMAIL_SUBSCRIBE = {
 // 底部赞赏弹窗：微信与支付宝收款码图片，替换 public/support/ 下同名文件即可更新。
 export const SUPPORT = {
   label: "赞赏",
-  title: "请我喝杯咖啡",
-  note: "觉得内容有用？扫码随意赞赏，感谢支持。",
+  title: "请我喝杯奶茶",
+  note: "如果您觉得还不错，就赏杯奶茶喝吧",
   wechat: "/support/wechat-qr.png",
   wechatLabel: "微信收款码",
   alipay: "/support/alipay-qr.png",

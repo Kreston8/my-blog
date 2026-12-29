@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import EmailSubscribe from "../../components/EmailSubscribe.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import RssSubscribe from "../../components/RssSubscribe.astro";
+import SupportCta from "../../components/SupportCta.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { taxonomySlug } from "../../utils/content";
@@ -89,6 +90,8 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
         </a>
       )}
     </nav>
+
+    <SupportCta />
 
     <footer class="weekly-foot">
       <a href={withBase("/weekly/")}>← 全部周刊</a>
