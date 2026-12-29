@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
 import HomeIsland from "../components/HomeIsland.astro";
+import HomeQuotes from "../components/HomeQuotes.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { PAGE_COPY, PROJECTS, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { NAV_GROUPS, SITE_PICKS } from "../data/links";
@@ -57,6 +58,7 @@ const summaryOf = (title: string, description: string) => {
 
     <aside class="rail" aria-label="近况">
       <HomeIsland />
+      <HomeQuotes />
       <dl class="ledger">
         <div><dt>周刊</dt><dd>{counts.weekly} <small>期</small></dd></div>
         <div><dt>文章</dt><dd>{counts.blog} <small>篇</small></dd></div>

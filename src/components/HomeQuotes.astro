@@ -1,0 +1,95 @@
+---
+/**
+ * 首页右栏的一张便签：轮播站内自己写过的话（周刊引语 / 工具箱各段导语）。
+ * 自动轮换，可点「换一句」手动翻；悬停或聚焦时暂停，尊重 prefers-reduced-motion。
+ */
+const notes = [
+  { text: "备份是买保险，恢复演练是确认保单不是一张废纸。", source: "周刊 · 第 2 期" },
+  { text: "备份的唯一评判标准是「能不能恢复」，不是「跑没跑完」。", source: "工具箱 · 备份与恢复" },
+  { text: "先有基线，再谈优化。没有数字的优化结论等于没做。", source: "工具箱 · 性能与压测" },
+  { text: "结论要有出处：官方文档 > 博客，执行计划 > 感觉。", source: "工具箱 · 学习与查证" },
+  { text: "指标不在多，在于「出问题时能指着它说话」。", source: "工具箱 · 监控与告警" },
+];
+---
+
+<figure class="note-card" data-notes={JSON.stringify(notes)}>
+  <blockquote data-note-text>{notes[0].text}</blockquote>
+  <figcaption>
+    <span class="note-source" data-note-source>— {notes[0].source}</span>
+    <button type="button" class="note-shuffle" data-note-next aria-label="换一句">换一句 ↻</button>
+  </figcaption>
+</figure>
+
+<script>
+  const card = document.querySelector<HTMLElement>(".note-card");
+  const text = card?.querySelector<HTMLElement>("[data-note-text]");
+  const source = card?.querySelector<HTMLElement>("[data-note-source]");
+  const button = card?.querySelector<HTMLButtonElement>("[data-note-next]");
+  if (card && text && source && button) {
+    const notes = JSON.parse(card.dataset.notes ?? "[]");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let index = 0;
+    let timer: number | undefined;
+
+    const show = (i: number) => {
+      const note = notes[i];
+      if (!note) return;
+      text.textContent = note.text;
+      source.textContent = `— ${note.source}`;
+    };
+
+    const advance = () => {
+      if (notes.length < 2) return;
+      card.classList.add("is-swapping");
+      window.setTimeout(() => {
+        index = (index + 1) % notes.length;
+        show(index);
+        card.classList.remove("is-swapping");
+      }, 160);
+    };
+
+    const start = () => {
+      if (timer !== undefined || reduced || notes.length < 2) return;
+      timer = window.setInterval(() => {
+        if (!document.hidden) advance();
+      }, 6500);
+    };
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+    };
+
+    start();
+    button.addEventListener("click", () => {
+      stop();
+      advance();
+      start();
+    });
+    card.addEventListener("pointerenter", stop);
+    card.addEventListener("pointerleave", start);
+    card.addEventListener("focusin", stop);
+    card.addEventListener("focusout", start);
+  }
+</script>
+
+<style>
+  .note-card {
+    display: grid; gap: .55rem; margin: 0; padding: .8rem .9rem .7rem;
+    border: 1px solid var(--line); border-left: 2px solid var(--a1); border-radius: 2px;
+    background: var(--bg);
+    transition: opacity .16s ease;
+  }
+  .note-card.is-swapping { opacity: 0; }
+  .note-card blockquote {
+    margin: 0; color: var(--ink);
+    font-family: var(--font-family-serif); font-size: .875rem; line-height: 1.7;
+  }
+  .note-card figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+  .note-source { color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; }
+  .note-shuffle {
+    padding: 0; border: 0; background: transparent; color: var(--muted);
+    font-family: var(--font-family-mono); font-size: .6875rem; cursor: pointer;
+    transition: color .15s ease;
+  }
+  .note-shuffle:hover { color: var(--a1); }
+</style>
