@@ -1,0 +1,152 @@
+---
+/**
+ * 首页右栏的「更新动态」：把文章、周刊、项目的最近更新按时间排成一条时间线，
+ * 底下是站点内容的汇总数字，让人一眼看到这里一直在写、一直在更。
+ */
+import FormattedDate from "./FormattedDate.astro";
+import { withBase } from "../utils/withBase";
+
+interface Item {
+  kind: string;
+  tone: "blog" | "weekly" | "project";
+  href: string;
+  title: string;
+  date: Date;
+}
+
+interface Props {
+  items: Item[];
+  latest?: Date;
+  counts: {
+    weekly: number;
+    blog: number;
+    projects: number;
+    nav: number;
+  };
+}
+
+const { items, latest, counts } = Astro.props;
+
+const tally = [
+  { label: "周刊", value: counts.weekly, unit: "期" },
+  { label: "文章", value: counts.blog, unit: "篇" },
+  { label: "项目", value: counts.projects, unit: "个" },
+  { label: "导航", value: counts.nav, unit: "条" },
+];
+---
+
+<section class="pulse" aria-label="站点更新动态">
+  <header class="pulse-head">
+    <h2 class="pulse-title"><span class="pulse-dot" aria-hidden="true"></span>更新动态</h2>
+    {latest && <p class="pulse-latest">最近 · <FormattedDate date={latest} short={true} /></p>}
+  </header>
+
+  {items.length === 0 ? (
+    <p class="pulse-empty">还没有更新记录。</p>
+  ) : (
+    <ol class="pulse-list">
+      {items.map((item, index) => (
+        <li class:list={["pulse-item", { "is-latest": index === 0 }]}>
+          <a class="pulse-link" href={withBase(item.href)}>
+            <span class="pulse-name">{item.title}</span>
+            <span class="pulse-meta">
+              <span class:list={["pulse-kind", `tone-${item.tone}`]}>{item.kind}</span>
+              <time datetime={item.date.toISOString()}><FormattedDate date={item.date} short={true} /></time>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <dl class="tally">
+    {tally.map((row) => (
+      <div>
+        <dd>{row.value}<small>{row.unit}</small></dd>
+        <dt>{row.label}</dt>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .pulse { display: grid; gap: 0; min-width: 0; }
+
+  .pulse-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: .5rem;
+    padding-bottom: .5rem; border-bottom: 1px solid var(--line);
+  }
+  .pulse-title {
+    display: inline-flex; align-items: center; gap: .4rem; margin: 0;
+    color: var(--ink); font-family: var(--font-family-mono);
+    font-size: .7rem; font-weight: 500; letter-spacing: .1em;
+  }
+  .pulse-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--a1);
+    box-shadow: 0 0 0 0 rgba(168, 60, 28, .35);
+    animation: pulse-ring 2.8s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(168, 60, 28, .35); }
+    70% { box-shadow: 0 0 0 6px rgba(168, 60, 28, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(168, 60, 28, 0); }
+  }
+  .pulse-latest {
+    margin: 0; color: var(--muted);
+    font-family: var(--font-family-mono); font-size: .6875rem; white-space: nowrap;
+  }
+
+  .pulse-empty { margin: .75rem 0 0; color: var(--muted); font-size: .8125rem; }
+
+  .pulse-list {
+    position: relative; margin: 0; padding: .35rem 0 .35rem 1rem; list-style: none;
+  }
+  .pulse-list::before {
+    content: ""; position: absolute; left: 3px; top: .75rem; bottom: .75rem;
+    width: 1px; background: var(--line2);
+  }
+  .pulse-item { position: relative; padding: .4rem 0; }
+  .pulse-item::before {
+    content: ""; position: absolute; left: -1rem; top: .78rem;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--bg); border: 1px solid var(--line);
+  }
+  .pulse-item.is-latest::before {
+    background: var(--a1); border-color: var(--a1);
+    animation: pulse-ring 2.8s ease-out infinite;
+  }
+
+  .pulse-link { display: grid; gap: .2rem; color: var(--ink); text-decoration: none; }
+  .pulse-link:hover { text-decoration: none; }
+  .pulse-name {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: .8125rem; line-height: 1.5; transition: color .15s ease;
+  }
+  .pulse-link:hover .pulse-name { color: var(--a1); }
+  .pulse-meta {
+    display: flex; align-items: baseline; gap: .45rem;
+    color: var(--muted); font-family: var(--font-family-mono); font-size: .65rem;
+  }
+  .pulse-kind { flex: 0 0 auto; letter-spacing: .06em; }
+  .tone-blog { color: var(--ink2); }
+  .tone-weekly { color: var(--a1); }
+  .tone-project { color: var(--muted); }
+
+  .tally {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: .7rem 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .tally > div { padding: .5rem 0; text-align: center; border-left: 1px solid var(--line2); }
+  .tally > div:first-child { border-left: 0; }
+  .tally dd {
+    margin: 0; color: var(--ink);
+    font-family: var(--font-family-mono); font-size: .875rem; line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .tally dd small { margin-left: .1rem; color: var(--muted); font-size: .625rem; }
+  .tally dt { margin-top: .1rem; color: var(--muted); font-size: .6875rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-dot, .pulse-item.is-latest::before { animation: none; }
+  }
+</style>

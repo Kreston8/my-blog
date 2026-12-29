@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
-import HomeIsland from "../components/HomeIsland.astro";
+import HomePulse from "../components/HomePulse.astro";
 import HomeQuotes from "../components/HomeQuotes.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { PAGE_COPY, PROJECTS, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
@@ -26,11 +26,32 @@ const counts = {
     SITE_PICKS.length,
 };
 
-// 最近一次更新：周刊与文章里最新的发布日期。
-const latestDates = [...allPosts.map((p) => p.data.pubDate), ...allIssues.map((i) => i.data.pubDate)].sort(
-  (a, b) => b.valueOf() - a.valueOf(),
-);
-const latest = latestDates[0];
+// 最近更新：文章、周刊、项目的更新按时间混在一起排，取最新的几条放右栏。
+const feed = [
+  ...allPosts.map((post) => ({
+    kind: "文章",
+    tone: "blog" as const,
+    href: `/blog/${post.id}/`,
+    title: post.data.title,
+    date: post.data.pubDate,
+  })),
+  ...allIssues.map((issue) => ({
+    kind: "周刊",
+    tone: "weekly" as const,
+    href: `/weekly/${issue.id}/`,
+    title: `第 ${issue.data.issue} 期 · ${issue.data.title}`,
+    date: issue.data.pubDate,
+  })),
+  ...PROJECTS.filter((project) => project.releaseDate).map((project) => ({
+    kind: "项目",
+    tone: "project" as const,
+    href: `/projects/${project.id}/`,
+    title: project.title,
+    date: new Date(project.releaseDate),
+  })),
+].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+const updates = feed.slice(0, 6);
+const latest = feed[0]?.date;
 
 const summaryOf = (title: string, description: string) => {
   const trimmed = description.trim();
@@ -57,17 +78,8 @@ const summaryOf = (title: string, description: string) => {
     </div>
 
     <aside class="rail" aria-label="近况">
-      <HomeIsland />
       <HomeQuotes />
-      <dl class="ledger">
-        <div><dt>周刊</dt><dd>{counts.weekly} <small>期</small></dd></div>
-        <div><dt>文章</dt><dd>{counts.blog} <small>篇</small></dd></div>
-        <div><dt>项目</dt><dd>{counts.projects} <small>个</small></dd></div>
-        <div><dt>导航</dt><dd>{counts.nav} <small>条</small></dd></div>
-      </dl>
-      {latest && (
-        <p class="rail-note">最近更新 · <FormattedDate date={latest} short={true} /></p>
-      )}
+      <HomePulse items={updates} counts={counts} latest={latest} />
     </aside>
   </section>
 
@@ -167,20 +179,7 @@ const summaryOf = (title: string, description: string) => {
   .links-line a { font-weight:500; }
   .links-line span { margin:0 .5rem; color:var(--muted); }
 
-  .rail { display: grid; gap: .9rem; min-width: 0; }
-  .ledger {
-    display: grid; gap: 0; margin: 0; padding: 0;
-    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  }
-  .ledger > div {
-    display: flex; align-items: baseline; justify-content: space-between; gap: .75rem;
-    padding: .34rem 0; border-bottom: 1px solid var(--line2);
-  }
-  .ledger > div:last-child { border-bottom: 0; }
-  .ledger dt { color: var(--muted); font-size: .8125rem; }
-  .ledger dd { margin: 0; color: var(--ink); font-family: var(--font-family-mono); font-size: .8125rem; }
-  .ledger dd small { color: var(--muted); font-size: .6875rem; }
-  .rail-note { margin: 0; color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; }
+  .rail { display: grid; gap: 1.4rem; min-width: 0; }
 
   .home-projects { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; margin: 0 0 2.75rem; }
   .home-project { display: flex; flex-direction: column; gap: .55rem; width: 190px; min-width: 0; color: var(--ink); text-decoration: none; }
