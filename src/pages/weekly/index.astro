@@ -3,7 +3,6 @@ import { getCollection } from "astro:content";
 import EmailSubscribe from "../../components/EmailSubscribe.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import PageHeader from "../../components/PageHeader.astro";
-import RssSubscribe from "../../components/RssSubscribe.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { withBase } from "../../utils/withBase";
@@ -59,7 +58,9 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
         <div class="weekly-subscribe">
           <div class="subscribe-method">
             <p class="subscribe-method-label">RSS 订阅</p>
-            <RssSubscribe />
+            <div class="rss-row">
+              <a class="rss-button" href={withBase("/rss.xml")}>订阅</a>
+            </div>
           </div>
           <div class="subscribe-method">
             <EmailSubscribe />
@@ -95,7 +96,18 @@ const tags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
   .subscribe-method { display: grid; gap: .35rem; }
   .subscribe-method + .subscribe-method { padding-top: .9rem; border-top: 1px dashed var(--line2); }
   .subscribe-method-label { margin: 0; color: var(--ink); font-family: var(--font-family-mono); font-size: .6875rem; letter-spacing: .04em; }
-  .weekly-subscribe :global(.rss-subscribe) { width: 100%; justify-content: flex-start; min-height: 2rem; }
+  .rss-row { display: flex; justify-content: flex-end; }
+  .rss-button {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 2rem; min-width: 5.5rem; padding: 0 .7rem;
+    border: 1px solid var(--a1); border-radius: 3px;
+    background: var(--a1); color: var(--bg);
+    font-family: var(--font-family-text); font-size: .75rem; font-weight: 500;
+    text-decoration: none; white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .rss-button:hover { background: #8f3216; border-color: #8f3216; }
+  .weekly-subscribe :global(.email-row button) { min-width: 5.5rem; }
   .weekly-empty {
     margin: 0;
     padding: 2.5rem 0;
