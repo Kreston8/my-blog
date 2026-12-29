@@ -32,7 +32,10 @@ const summaryOf = (title: string, description: string) => {
           <FormattedDate date={post.data.pubDate} short={true} />
         </time>
         <article class="post-list-body">
-          <h2 class="post-list-title"><a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a></h2>
+          <div class="post-list-head">
+            <h2 class="post-list-title"><a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a></h2>
+            {showReadingTime && <span class="post-list-time">约 {estimateReadingMinutes(post.body ?? "")} 分钟</span>}
+          </div>
           {showDescription && summaryOf(post.data.title, post.data.description) && (
             <p>{summaryOf(post.data.title, post.data.description)}</p>
           )}
@@ -42,7 +45,7 @@ const summaryOf = (title: string, description: string) => {
                 <a href={withBase(tagPath(tag))}>#{tag}</a>
               ))}
             </div>
-            <span class="post-list-stats"><ViewCounterRead path={`/blog/${post.id}/`} />{showReadingTime && <span>约 {estimateReadingMinutes(post.body ?? "")} 分钟</span>}</span>
+            <ViewCounterRead path={`/blog/${post.id}/`} />
           </footer>
         </article>
       </li>
