@@ -1,5 +1,5 @@
 // 导航 + 网站推荐数据
-// 用法：src/pages/links.astro 里 import { NAV_GROUPS, SITE_PICKS } 渲染
+// 用法：src/pages/navigation.astro 里 import { NAV_GROUPS, SITE_PICKS } 渲染
 
 export interface LinkItem {
   name: string;

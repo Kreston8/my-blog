@@ -1,0 +1,54 @@
+---
+/**
+ * 导航页的一张卡片：图标 + 名称，悬停/聚焦时在页面上方浮出详情气泡
+ * （气泡由 navigation.astro 里的共享元素渲染，位置随卡片计算并夹在视口内）。
+ */
+import NavIcon from "./NavIcon.astro";
+import { navIconKey } from "../utils/navIcon";
+
+interface Props {
+  name: string;
+  url: string;
+  desc: string;
+  star?: boolean;
+  tags?: string[];
+}
+
+const { name, url, desc, star = false, tags = [] } = Astro.props;
+const icon = navIconKey(name, tags, desc);
+---
+
+<li class="nav-card">
+  <a
+    href={url}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-nav-name={name}
+    data-nav-desc={desc}
+    data-nav-tags={tags.join("|")}
+  >
+    <NavIcon icon={icon} />
+    <span class="nav-name">{name}</span>
+    {star && <span class="nav-star" aria-hidden="true">★</span>}
+    <span class="sr-only">：{desc}</span>
+  </a>
+</li>
+
+<style>
+  .nav-card > a {
+    display: flex; align-items: center; gap: .5rem;
+    height: 100%; min-height: 2.9rem; padding: .55rem .7rem;
+    border: 1px solid var(--line2); background: var(--card);
+    color: var(--ink); text-decoration: none;
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .nav-card > a:hover,
+  .nav-card > a:focus-visible {
+    border-color: var(--a1); color: var(--a1); background: var(--bg); text-decoration: none;
+  }
+  .nav-card :global(.nav-icon) { color: var(--muted); transition: color .15s ease; }
+  .nav-card > a:hover :global(.nav-icon),
+  .nav-card > a:focus-visible :global(.nav-icon) { color: var(--a1); }
+  .nav-name { min-width: 0; font-size: .8125rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .nav-star { margin-left: auto; color: var(--a3); font-size: .625rem; line-height: 1; }
+</style>

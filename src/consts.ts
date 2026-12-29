@@ -43,14 +43,9 @@ export const PAGE_COPY = {
     description: "做过的事，落成能跑的东西：通知岛、桌面宠物、数据库实验与工具。",
     descriptionItalic: false,
   },
-  toolbox: {
-    title: "工具箱",
-    description: "日常真在用的工具，按用途分组；★ 是高频使用的。",
-    descriptionItalic: false,
-  },
-  links: {
-    title: "链接",
-    description: "导航与推荐：查文档、问人、看别人怎么写。",
+  navigation: {
+    title: "导航",
+    description: "工具箱和链接合成一页：干活时会点开的工具、会翻的文档与网站，按用途分组，鼠标悬停看说明。",
     descriptionItalic: false,
   },
   collections: {
@@ -86,8 +81,7 @@ export const NAV_LINKS = [
   { href: "/weekly", label: "周刊" },
   { href: "/blog", label: "文章" },
   { href: "/projects", label: "项目" },
-  { href: "/toolbox", label: "工具箱" },
-  { href: "/links", label: "链接" },
+  { href: "/navigation", label: "导航" },
   { href: "/friends", label: "友链" },
   { href: "/about", label: "关于" },
 ] as const;

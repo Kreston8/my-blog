@@ -1,0 +1,325 @@
+---
+import NavCard from "../components/NavCard.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { PAGE_COPY, SITE_TITLE } from "../consts";
+import { NAV_GROUPS, SITE_PICKS } from "../data/links";
+import { TOOL_GROUPS } from "../data/tools";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+// 旧的 /toolbox 与 /links 合并成这一页：上面搜索，下面工具 + 链接两组卡片。
+const toolTotal = TOOL_GROUPS.reduce((n, group) => n + group.items.length, 0);
+const linkTotal = NAV_GROUPS.reduce((n, group) => n + group.items.length, 0) + SITE_PICKS.length;
+const starred = [...TOOL_GROUPS.flatMap((g) => g.items), ...NAV_GROUPS.flatMap((g) => g.items), ...SITE_PICKS].filter(
+  (item) => item.star,
+).length;
+
+// 左侧目录：工具与链接放一起，锚点加前缀避免 id 撞车。
+const indexParts = [
+  {
+    label: "工具",
+    groups: TOOL_GROUPS.map((group) => ({ id: `tool-${group.id}`, title: group.title, count: group.items.length })),
+  },
+  {
+    label: "链接",
+    groups: [
+      ...NAV_GROUPS.map((group) => ({ id: `link-${group.id}`, title: group.title, count: group.items.length })),
+      { id: "link-picks", title: "推荐", count: SITE_PICKS.length },
+    ],
+  },
+];
+
+// 搜索引擎：{q} 由脚本替换成编码后的关键词；默认百度，选择记住在 localStorage。
+const ENGINES = [
+  { id: "baidu", label: "百度", url: "https://www.baidu.com/s?wd={q}" },
+  { id: "google", label: "Google", url: "https://www.google.com/search?q={q}" },
+  { id: "bing", label: "必应", url: "https://www.bing.com/search?q={q}" },
+  { id: "sogou", label: "搜狗", url: "https://www.sogou.com/web?query={q}" },
+  { id: "duckduckgo", label: "DuckDuckGo", url: "https://duckduckgo.com/?q={q}" },
+  { id: "so360", label: "360 搜索", url: "https://www.so.com/s?q={q}" },
+  { id: "github", label: "GitHub", url: "https://github.com/search?q={q}" },
+];
+---
+
+<SiteLayout title={`${PAGE_COPY.navigation.title} | ${SITE_TITLE}`} description={PAGE_COPY.navigation.description}>
+  <PageHeader
+    title={PAGE_COPY.navigation.title}
+    description={PAGE_COPY.navigation.description}
+    meta={`${toolTotal} 个工具 · ${linkTotal} 个链接`}
+  />
+
+  <section class="nav-search" aria-label="搜索">
+    <form id="nav-search-form" class="search-form" role="search" autocomplete="off" data-engines={JSON.stringify(ENGINES)}>
+      <label class="sr-only" for="nav-search-input">搜索关键词</label>
+      <input id="nav-search-input" class="search-input" type="search" name="q" placeholder="搜索全网…" enterkeyhint="search" />
+      <button class="search-submit" type="submit">搜索</button>
+    </form>
+    <div class="engine-row" role="group" aria-label="切换搜索引擎">
+      {ENGINES.map((engine) => (
+        <button type="button" class="engine-chip" data-engine={engine.id} aria-pressed="false">{engine.label}</button>
+      ))}
+    </div>
+  </section>
+
+  <div class="nav-layout">
+    <aside class="nav-index" aria-label="分组">
+      {indexParts.map((part) => (
+        <div class="index-part">
+          <p class="index-label">{part.label}</p>
+          <ul>
+            {part.groups.map((group) => (
+              <li><a href={`#${group.id}`}>{group.title}<span>{group.count}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="index-note">★ 是日常真正常用的，共 {starred} 个。鼠标停在方块上看说明。</p>
+    </aside>
+
+    <div class="nav-groups">
+      <section class="nav-part" aria-labelledby="part-tools">
+        <h2 id="part-tools">工具</h2>
+        <p class="part-note">干活时真会打开的那些，按用途分组。</p>
+        {TOOL_GROUPS.map((group) => (
+          <div class="nav-group" id={`tool-${group.id}`}>
+            <header><h3>{group.title}</h3><span class="count">{group.items.length}</span></header>
+            <p class="intro">{group.intro}</p>
+            <ul class="nav-grid">
+              {group.items.map((item) => <NavCard {...item} />)}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <section class="nav-part" aria-labelledby="part-links">
+        <h2 id="part-links">链接</h2>
+        <p class="part-note">查文档、问人、看别人怎么写。</p>
+        {NAV_GROUPS.map((group) => (
+          <div class="nav-group" id={`link-${group.id}`}>
+            <header><h3>{group.title}</h3><span class="count">{group.items.length}</span></header>
+            <p class="intro">{group.intro}</p>
+            <ul class="nav-grid">
+              {group.items.map((item) => <NavCard {...item} />)}
+            </ul>
+          </div>
+        ))}
+        <div class="nav-group" id="link-picks">
+          <header><h3>推荐</h3><span class="count">{SITE_PICKS.length}</span></header>
+          <p class="intro">值得读、值得订阅的。</p>
+          <ul class="nav-grid">
+            {SITE_PICKS.map((item) => <NavCard {...item} />)}
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="nav-tooltip" class="nav-tooltip" role="tooltip" aria-hidden="true"></div>
+</SiteLayout>
+
+<script>
+  // ---------- 搜索框 ----------
+  const searchForm = document.getElementById("nav-search-form");
+  const searchInput = document.getElementById("nav-search-input");
+  const engineChips = Array.from(document.querySelectorAll(".engine-chip"));
+  const engines = JSON.parse(searchForm?.dataset.engines ?? "[]");
+  const ENGINE_KEY = "nav-search-engine";
+  let currentEngine = engines[0];
+
+  const readEngine = () => {
+    try {
+      const saved = localStorage.getItem(ENGINE_KEY);
+      const found = engines.find((engine) => engine.id === saved);
+      if (found) currentEngine = found;
+    } catch {}
+  };
+  const syncEngineChips = () => {
+    engineChips.forEach((chip) => {
+      const active = chip.dataset.engine === currentEngine?.id;
+      chip.classList.toggle("is-active", active);
+      chip.setAttribute("aria-pressed", String(active));
+    });
+  };
+
+  readEngine();
+  syncEngineChips();
+
+  engineChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const found = engines.find((engine) => engine.id === chip.dataset.engine);
+      if (!found) return;
+      currentEngine = found;
+      syncEngineChips();
+      try {
+        localStorage.setItem(ENGINE_KEY, found.id);
+      } catch {}
+      searchInput?.focus();
+    });
+  });
+
+  searchForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const keyword = (searchInput?.value ?? "").trim();
+    if (!keyword) {
+      searchInput?.focus();
+      return;
+    }
+    const url = String(currentEngine?.url ?? "").replace("{q}", encodeURIComponent(keyword));
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  searchInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") searchInput.value = "";
+  });
+
+  // ---------- 悬停详情气泡 ----------
+  const tooltip = document.getElementById("nav-tooltip");
+  const cards = Array.from(document.querySelectorAll(".nav-card > a"));
+
+  const fillTooltip = (card) => {
+    if (!tooltip) return;
+    tooltip.textContent = "";
+    const name = document.createElement("strong");
+    name.textContent = card.dataset.navName ?? "";
+    const desc = document.createElement("span");
+    desc.className = "tip-desc";
+    desc.textContent = card.dataset.navDesc ?? "";
+    tooltip.append(name, desc);
+    const tags = (card.dataset.navTags ?? "").split("|").filter(Boolean);
+    if (tags.length > 0) {
+      const row = document.createElement("span");
+      row.className = "tip-tags";
+      tags.forEach((tag) => {
+        const item = document.createElement("em");
+        item.textContent = tag;
+        row.append(item);
+      });
+      tooltip.append(row);
+    }
+  };
+
+  const showTooltip = (card) => {
+    if (!tooltip) return;
+    fillTooltip(card);
+    tooltip.classList.add("is-visible");
+    tooltip.setAttribute("aria-hidden", "false");
+    const anchor = card.getBoundingClientRect();
+    const width = tooltip.offsetWidth;
+    const height = tooltip.offsetHeight;
+    const left = Math.max(8, Math.min(anchor.left + anchor.width / 2 - width / 2, window.innerWidth - width - 8));
+    let top = anchor.top - height - 8;
+    if (top < 8) top = anchor.bottom + 8;
+    tooltip.style.left = `${Math.round(left)}px`;
+    tooltip.style.top = `${Math.round(top)}px`;
+  };
+
+  const hideTooltip = () => {
+    tooltip?.classList.remove("is-visible");
+    tooltip?.setAttribute("aria-hidden", "true");
+  };
+
+  cards.forEach((card) => {
+    card.addEventListener("mouseenter", () => showTooltip(card));
+    card.addEventListener("mouseleave", hideTooltip);
+    card.addEventListener("focus", () => showTooltip(card));
+    card.addEventListener("blur", hideTooltip);
+  });
+  window.addEventListener("scroll", hideTooltip, { passive: true });
+</script>
+
+<style>
+  /* ---------- 搜索 ---------- */
+  .nav-search { margin: 0 0 2.25rem; padding-bottom: 1.35rem; border-bottom: 1px solid var(--line); }
+  .search-form { display: flex; align-items: stretch; gap: .5rem; }
+  .search-input {
+    flex: 1; min-width: 0; height: 2.6rem; padding: 0 .85rem;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font-size: .9375rem; border-radius: 2px;
+  }
+  .search-input::placeholder { color: var(--muted); opacity: 1; }
+  .search-input:focus { outline: none; border-color: var(--a1); }
+  .search-submit {
+    height: 2.6rem; padding: 0 1.15rem;
+    border: 1px solid var(--a1); border-radius: 2px;
+    background: var(--a1); color: var(--bg);
+    font-family: var(--font-family-text); font-size: .8125rem; font-weight: 500;
+    white-space: nowrap; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .search-submit:hover { background: #8f3216; border-color: #8f3216; }
+
+  .engine-row { display: flex; flex-wrap: wrap; gap: .35rem .45rem; margin-top: .7rem; }
+  .engine-chip {
+    padding: .22rem .6rem;
+    border: 1px solid var(--line); border-radius: 2px;
+    background: transparent; color: var(--muted);
+    font-family: var(--font-family-text); font-size: .75rem; line-height: 1.5;
+    cursor: pointer; transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .engine-chip:hover { color: var(--ink); border-color: var(--muted); }
+  .engine-chip.is-active { color: var(--a1); border-color: var(--a1); background: var(--bg2); }
+
+  /* ---------- 目录 + 分组 ---------- */
+  .nav-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 3rem; align-items: start; }
+
+  .nav-index { position: sticky; top: 5rem; }
+  .index-part + .index-part { margin-top: 1rem; }
+  .index-label {
+    margin: 0 0 .45rem; color: var(--muted);
+    font-family: var(--font-family-mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+  }
+  .nav-index ul { margin: 0; padding: 0; list-style: none; }
+  .nav-index li a {
+    display: flex; justify-content: space-between; gap: .5rem; padding: .26rem 0;
+    color: var(--ink2); font-size: .8125rem;
+  }
+  .nav-index li a:hover { color: var(--a1); text-decoration: none; }
+  .nav-index li a span { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
+  .index-note { margin: .95rem 0 0; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+
+  .nav-groups { display: grid; gap: 2.5rem; min-width: 0; }
+  .nav-part > h2 { margin: 0; font-family: var(--font-family-serif); font-size: 1.25rem; font-weight: 600; }
+  .nav-part > .part-note { margin: .3rem 0 1.5rem; color: var(--muted); font-size: .8125rem; }
+
+  .nav-group { scroll-margin-top: 5rem; }
+  .nav-group + .nav-group { margin-top: 1.85rem; }
+  .nav-group > header { display: flex; align-items: baseline; gap: .55rem; }
+  .nav-group h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+  .count { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
+  .intro { margin: .3rem 0 .7rem; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
+
+  .nav-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: .5rem; margin: 0; padding: 0; list-style: none;
+  }
+
+  /* ---------- 悬停详情气泡 ---------- */
+  .nav-tooltip {
+    position: fixed; left: 0; top: 0; z-index: 200;
+    display: grid; gap: .25rem;
+    max-width: 264px; padding: .55rem .7rem;
+    border: 1px solid var(--line); background: var(--bg);
+    box-shadow: 0 10px 28px rgba(26, 28, 30, .16);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .12s ease;
+  }
+  .nav-tooltip.is-visible { opacity: 1; visibility: visible; }
+  .nav-tooltip :global(strong) { font-size: .8125rem; font-weight: 600; color: var(--ink); }
+  .nav-tooltip :global(.tip-desc) { font-size: .75rem; line-height: 1.6; color: var(--ink2); }
+  .nav-tooltip :global(.tip-tags) { display: flex; flex-wrap: wrap; gap: .25rem; }
+  .nav-tooltip :global(em) {
+    font-style: normal; font-family: var(--font-family-mono); font-size: .625rem;
+    color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 .3rem;
+  }
+
+  @media (max-width: 900px) {
+    .nav-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .nav-index { position: static; }
+    .index-part ul { display: flex; flex-wrap: wrap; gap: .1rem 1rem; }
+    .nav-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .search-form { flex-wrap: wrap; }
+    .search-input { flex: 1 1 100%; }
+    .search-submit { flex: 1 1 100%; }
+  }
+</style>

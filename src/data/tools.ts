@@ -1,5 +1,5 @@
 // DBA 工具箱数据（个人实际使用 + 社区高频推荐，按用途分组）
-// 用法：在 src/pages/toolbox.astro 里 import { TOOL_GROUPS } 渲染
+// 用法：在 src/pages/navigation.astro 里 import { TOOL_GROUPS } 渲染
 // 维护约定：新增条目只加对象，不改渲染逻辑；"star" 表示我个人高频使用
 
 export interface Tool {
