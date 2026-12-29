@@ -11,12 +11,19 @@ const year = new Date().getFullYear();
       <button id="support-open" class="support-link" type="button" data-support-open>♡ {SUPPORT.label}</button>
     </div>
     <div class="social-links">
-      {SOCIAL_LINKS.map((link) => (
-        <a href={link.href} target="_blank" rel="noopener noreferrer">
-          <span class="sr-only">{link.label}</span>
-          <SocialIcon icon={link.icon} />
-        </a>
-      ))}
+      {SOCIAL_LINKS.map((link) =>
+        link.icon === "social/rss" ? (
+          <button type="button" data-copy-rss title={`复制 ${link.label} 订阅链接`}>
+            <span class="sr-only">{link.label}</span>
+            <SocialIcon icon={link.icon} />
+          </button>
+        ) : (
+          <a href={link.href} target="_blank" rel="noopener noreferrer">
+            <span class="sr-only">{link.label}</span>
+            <SocialIcon icon={link.icon} />
+          </a>
+        )
+      )}
     </div>
   </div>
 </footer>
@@ -39,6 +46,8 @@ const year = new Date().getFullYear();
   </div>
 </dialog>
 
+<div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div>
+
 <script>
   const supportDialog = document.getElementById("support-dialog") as HTMLDialogElement | null;
   document.querySelectorAll("[data-support-open]").forEach((button) => {
@@ -46,6 +55,46 @@ const year = new Date().getFullYear();
   });
   supportDialog?.addEventListener("click", (event) => {
     if (event.target === supportDialog) supportDialog.close();
+  });
+
+  const copyToast = document.getElementById("copy-toast");
+  let copyToastTimer: number | undefined;
+  const showToast = (message: string) => {
+    if (!copyToast) return;
+    copyToast.textContent = message;
+    copyToast.classList.add("is-visible");
+    window.clearTimeout(copyToastTimer);
+    copyToastTimer = window.setTimeout(() => copyToast.classList.remove("is-visible"), 2200);
+  };
+  const copyText = async (text: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+  document.addEventListener("click", async (event) => {
+    const target = event.target instanceof Element ? event.target.closest("[data-copy-rss]") : null;
+    if (!target) return;
+    event.preventDefault();
+    const rssUrl = new URL("/rss.xml", window.location.origin).href;
+    const ok = await copyText(rssUrl);
+    showToast(ok ? "已复制订阅链接" : `复制失败，请手动复制 ${rssUrl}`);
   });
 </script>
 
@@ -71,12 +120,24 @@ const year = new Date().getFullYear();
   }
   .support-link:hover { color:var(--a1); border-color:var(--a1); }
   .social-links { display:flex; gap:.35rem; }
-  .social-links a {
-    display:grid; width:1.75rem; height:1.75rem; place-items:center;
-    border:1px solid transparent; border-radius:3px; color:var(--muted);
-    transition:color .15s ease,border-color .15s ease;
+  .social-links a,
+  .social-links button {
+    display:grid; width:1.75rem; height:1.75rem; place-items:center; padding:0;
+    border:1px solid transparent; border-radius:3px; background:transparent; color:var(--muted);
+    cursor:pointer; transition:color .15s ease,border-color .15s ease;
   }
-  .social-links a:hover { color:var(--a1); border-color:var(--line); }
+  .social-links a:hover,
+  .social-links button:hover { color:var(--a1); border-color:var(--line); }
+
+  .copy-toast {
+    position:fixed; left:50%; bottom:2rem; transform:translate(-50%, .5rem);
+    padding:.45rem .85rem; border-radius:3px;
+    background:var(--ink); color:var(--bg);
+    font-size:.75rem; line-height:1.5; white-space:nowrap;
+    opacity:0; pointer-events:none; z-index:1000;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .copy-toast.is-visible { opacity:1; transform:translate(-50%, 0); }
 
   .support-dialog {
     width:min(680px, calc(100vw - 2rem));
