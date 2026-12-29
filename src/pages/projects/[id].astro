@@ -26,6 +26,7 @@ const related = PROJECTS.filter((p) => p.id !== project.id);
       <div class="links">
         <a class="primary" href={project.repo} target="_blank" rel="noopener noreferrer">GitHub 仓库：{project.repoLabel} ↗</a>
         {project.release && <a href={project.release} target="_blank" rel="noopener noreferrer">最新 Releases ↗</a>}
+        {project.website && <a href={project.website} target="_blank" rel="noopener noreferrer">官网 ↗</a>}
       </div>
       <ul class="highlights">
         {project.highlights.map((h) => <li>{h}</li>)}
