@@ -119,6 +119,14 @@ html.dark .content-prose .astro-code,html.dark .content-prose .astro-code span {
 .page-header-description-line p { min-width:0; margin:0; color:var(--muted); font-size:.875rem; }
 .page-header-description-line .archive-link { flex:0 0 auto; }
 
+.page-header.has-aside { display:flex; align-items:center; justify-content:space-between; gap:2rem; }
+.page-header.has-aside .page-header-main { flex:1 1 auto; min-width:0; }
+.page-header.has-aside .page-header-title-line { justify-content:flex-start; align-items:center; gap:.75rem; }
+.page-header-aside { flex:0 0 auto; }
+@media (max-width:760px) {
+  .page-header.has-aside { flex-direction:column; align-items:stretch; gap:1.1rem; }
+}
+
 .archive-link {
   display:inline-flex; align-items:baseline; gap:.25rem;
   font-family:var(--font-family-mono); font-size:.75rem; color:var(--muted);

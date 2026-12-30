@@ -15,7 +15,17 @@ const issues = (await getCollection("weekly")).sort(
 ---
 
 <SiteLayout title={`${PAGE_COPY.weekly.title} | ${SITE_TITLE}`} description={PAGE_COPY.weekly.description}>
-  <PageHeader title={PAGE_COPY.weekly.title} description={PAGE_COPY.weekly.description} meta={`${issues.length} 期`} />
+  <PageHeader title={PAGE_COPY.weekly.title} description={PAGE_COPY.weekly.description} meta={`${issues.length} 期`}>
+    <img
+      slot="aside"
+      class="weekly-52"
+      src={withBase("/weekly/52-weeks.svg")}
+      alt="先写满 52 格：一年 52 期，从第 1 格开始；第 1 格已点亮，剩下 51 格"
+      width="1200"
+      height="600"
+      decoding="async"
+    />
+  </PageHeader>
 
   <WeeklySubmit />
 
@@ -136,6 +146,18 @@ const issues = (await getCollection("weekly")).sort(
   .weekly-tags { display: flex; flex-wrap: wrap; gap: .25rem .6rem; }
   .weekly-tags a { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
   .weekly-tags a:hover { color: var(--a1); }
+
+  /* 标题右侧的 52 格进度墙（2:1 横幅） */
+  .weekly-52 {
+    display: block;
+    width: clamp(260px, 34vw, 440px);
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+  @media (max-width: 760px) {
+    .weekly-52 { width: 100%; max-width: 440px; }
+  }
 
 
   @media (max-width: 900px) {
