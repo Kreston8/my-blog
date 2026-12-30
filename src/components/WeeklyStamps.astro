@@ -23,6 +23,14 @@ const perfHoles = [
   ...perfRows.flatMap((y) => [{ x: 4, y }, { x: 92, y }]),
 ];
 const mono = "'JetBrains Mono', ui-monospace, Consolas, 'Courier New', monospace";
+
+// 邮票底部：2027 旁边写该枚邮票的主题名；主题越长字号越小，保证落在纸边内
+const footerFont = "'JetBrains Mono', 'PingFang SC', 'Microsoft YaHei', ui-monospace, sans-serif";
+const footerOf = (theme: string) => {
+  const text = `${year} · ${theme}`;
+  const units = [...text].reduce((sum, ch) => sum + (/[0-9A-Za-z]/.test(ch) ? 0.56 : ch === " " ? 0.3 : ch === "·" ? 0.5 : 1), 0);
+  return { text, size: Number(Math.min(6.6, 80 / Math.max(units, 1)).toFixed(2)) };
+};
 ---
 
 <div class="weekly-stamps">
@@ -36,20 +44,21 @@ const mono = "'JetBrains Mono', ui-monospace, Consolas, 'Courier New', monospace
         </g>
       </mask>
       <clipPath id="stamp-clip"><rect x="20" y="21" width="56" height="70" rx="1" /></clipPath>
-      {stamps.map((stamp) => (
-        <g id={`stamp-art-${stamp.week}`}>
-          <rect x="4" y="4" width="88" height="112" rx="3" fill="#f6e8cd" mask="url(#stamp-perf)" />
-          <rect x="4" y="4" width="88" height="112" rx="3" fill="none" stroke="#b89e74" stroke-width="1.1" stroke-opacity=".8" mask="url(#stamp-perf)" />
-          <g clip-path="url(#stamp-clip)">
-            <rect x="20" y="21" width="56" height="70" rx="1" fill={stamp.bg} />
-            <g transform="translate(9.6 10.42) scale(0.8 0.814)" fill="none" stroke="#fff6e2" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" set:html={stamp.art} />
+      {stamps.map((stamp) => {
+        const footer = footerOf(stamp.theme);
+        return (
+          <g id={`stamp-art-${stamp.week}`}>
+            <rect x="4" y="4" width="88" height="112" rx="3" fill="#f6e8cd" mask="url(#stamp-perf)" />
+            <rect x="4" y="4" width="88" height="112" rx="3" fill="none" stroke="#b89e74" stroke-width="1.1" stroke-opacity=".8" mask="url(#stamp-perf)" />
+            <g clip-path="url(#stamp-clip)">
+              <rect x="20" y="21" width="56" height="70" rx="1" fill={stamp.bg} />
+              <g transform="translate(9.6 10.42) scale(0.8 0.814)" fill="none" stroke="#fff6e2" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" set:html={stamp.art} />
+            </g>
+            <rect x="20" y="21" width="56" height="70" rx="1" fill="none" stroke="#14161a" stroke-opacity=".4" stroke-width=".8" />
+            <text x="48" y="106.5" text-anchor="middle" font-family={footerFont} font-size={footer.size} fill="#14161a" fill-opacity=".72" letter-spacing=".2">{footer.text}</text>
           </g>
-          <rect x="20" y="21" width="56" height="70" rx="1" fill="none" stroke="#14161a" stroke-opacity=".4" stroke-width=".8" />
-          <rect x="69" y="93" width="11" height="11" rx="1.5" fill="#d5432f" />
-          <text x="74.5" y="101.4" text-anchor="middle" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="7.5" font-weight="700" fill="#fff6e2">津</text>
-          <text x="40" y="107" text-anchor="middle" font-family={mono} font-size="6.2" fill="#14161a" fill-opacity=".6" letter-spacing="1.4">{year}</text>
-        </g>
-      ))}
+        );
+      })}
     </defs>
   </svg>
 
