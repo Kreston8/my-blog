@@ -22,9 +22,9 @@ export const EMAIL_SUBSCRIBE = {
 export const WEEKLY_SUBMIT = {
   enabled: true,
   kicker: "投稿",
-  title: "推荐有趣的东西",
-  description: "发现有意思的网站、项目、工具、文章、语录或图片？推荐给周刊。",
-  cta: "推荐一个",
+  title: "投稿有趣的东西",
+  description: "发现有意思的网站、项目、工具、文章、语录或图片？投稿给周刊。",
+  cta: "去投稿",
   email: "kreston8@163.com",
   githubRepo: "Kreston8/my-blog",
   githubLabel: "周刊投稿",
