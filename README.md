@@ -114,6 +114,8 @@ items:                    # 本期条目，按日期倒序展示
 会生成 `/weekly/`（列表，按期号倒序）、`/weekly/<id>/`（详情）、`/weekly/tags/<tag>/`（标签）。
 `/blog/` 仍是文章；导航栏里「周刊」「文章」并排。
 
+周刊页头右侧的「52 格进度墙」（`/weekly/52-weeks.svg`）在构建时由 `src/pages/weekly/52-weeks.svg.ts` 读取每周刊的 `pubDate` 生成：按 `src/consts.ts` 里 `WEEKLY_GOAL.year`（当前 2027）的 ISO 周（周一至周日）统计，哪一周发了周刊就点亮哪一格，同一周多期只亮一格，没发的周留白；顶栏「X / 52」与底部说明同步变化。跨年后把 `WEEKLY_GOAL.year` 改下一年即可，新增周刊后重新构建（push 到 main）自动生效。
+
 ### 周刊投稿
 
 `/weekly/` 列表页和每期 `/weekly/<id>/` 详情页都会显示投稿入口，指向 `/weekly/submit/`。

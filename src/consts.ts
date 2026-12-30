@@ -39,6 +39,13 @@ export const WEEKLY_SUBMIT = {
   note: "选中的会写进某一期周刊的对应分类，并注明推荐人；链接和措辞可能会被精简。",
 } as const;
 
+// 周刊页头「52 格进度墙」的目标年份：按该年的 ISO 周（周一至周日，2027 年正好 52 周）统计，
+// 哪一周发了周刊就点亮对应格，没发就留白；跨年后改这里的 year 即可。
+export const WEEKLY_GOAL = {
+  year: 2027,
+  weeks: 52,
+} as const;
+
 // 底部赞赏弹窗：微信与支付宝收款码图片，替换 public/support/ 下同名文件即可更新。
 export const SUPPORT = {
   label: "赞赏",
