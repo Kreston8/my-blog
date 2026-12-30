@@ -32,20 +32,22 @@ const mono = "'JetBrains Mono', ui-monospace, Consolas, 'Courier New', monospace
       <mask id="stamp-perf" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="120">
         <rect x="4" y="4" width="88" height="112" rx="3" fill="#fff" />
         <g fill="#000">
-          {perfHoles.map((hole) => <circle cx={hole.x} cy={hole.y} r="2.6" />)}
+          {perfHoles.map((hole) => <circle cx={hole.x} cy={hole.y} r="3.1" />)}
         </g>
       </mask>
-      <clipPath id="stamp-clip"><rect x="13" y="13" width="70" height="86" rx="2" /></clipPath>
+      <clipPath id="stamp-clip"><rect x="20" y="21" width="56" height="70" rx="1" /></clipPath>
       {stamps.map((stamp) => (
         <g id={`stamp-art-${stamp.week}`}>
-          <rect x="4" y="4" width="88" height="112" rx="3" fill="#fff6e2" mask="url(#stamp-perf)" />
+          <rect x="4" y="4" width="88" height="112" rx="3" fill="#f6e8cd" mask="url(#stamp-perf)" />
+          <rect x="4" y="4" width="88" height="112" rx="3" fill="none" stroke="#b89e74" stroke-width="1.1" stroke-opacity=".8" mask="url(#stamp-perf)" />
           <g clip-path="url(#stamp-clip)">
-            <rect x="13" y="13" width="70" height="86" rx="2" fill={stamp.bg} />
-            <g fill="none" stroke="#fff6e2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" set:html={stamp.art} />
+            <rect x="20" y="21" width="56" height="70" rx="1" fill={stamp.bg} />
+            <g transform="translate(9.6 10.42) scale(0.8 0.814)" fill="none" stroke="#fff6e2" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" set:html={stamp.art} />
           </g>
-          <rect x="69" y="87" width="11" height="11" rx="1.5" fill="#d5432f" />
-          <text x="74.5" y="95.4" text-anchor="middle" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="7.5" font-weight="700" fill="#fff6e2">津</text>
-          <text x="48" y="110.5" text-anchor="middle" font-family={mono} font-size="5.8" fill="#14161a" fill-opacity=".55" letter-spacing="1.4">{year}</text>
+          <rect x="20" y="21" width="56" height="70" rx="1" fill="none" stroke="#14161a" stroke-opacity=".4" stroke-width=".8" />
+          <rect x="69" y="93" width="11" height="11" rx="1.5" fill="#d5432f" />
+          <text x="74.5" y="101.4" text-anchor="middle" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="7.5" font-weight="700" fill="#fff6e2">津</text>
+          <text x="40" y="107" text-anchor="middle" font-family={mono} font-size="6.2" fill="#14161a" fill-opacity=".6" letter-spacing="1.4">{year}</text>
         </g>
       ))}
     </defs>
@@ -175,8 +177,8 @@ const mono = "'JetBrains Mono', ui-monospace, Consolas, 'Courier New', monospace
     transform-origin: center;
     transition: transform .16s ease, filter .2s ease;
   }
-  .stamp svg { display: block; width: 100%; height: auto; }
-  .stamp:not(.is-collected) svg { filter: grayscale(1) contrast(.95) opacity(.55); }
+  .stamp svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 1.4px rgba(20, 22, 26, .28)); }
+  .stamp:not(.is-collected) svg { filter: grayscale(1) contrast(.95) drop-shadow(0 1px 1.4px rgba(20, 22, 26, .28)); }
   .stamp-album-grid .stamp { position: relative; }
   .stamp-album-grid .stamp:hover { transform: scale(1.18) rotate(-3deg); z-index: 2; }
 
