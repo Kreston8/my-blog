@@ -95,36 +95,43 @@ const footerOf = (theme: string) => {
       <p class="stamp-dialog-kicker">WEEKLY · {year} · STAMPS</p>
       <h2 id="stamp-dialog-title" class="stamp-dialog-title">{year} 集邮册</h2>
       <p class="stamp-dialog-sub">
-        已集 <strong>{collected}</strong> / {total} 枚 · 哪一周发了周刊，哪一周就集到一枚；灰的是还没集到的，点彩色邮票去对应那一期。
+        已集 <strong>{collected}</strong> / {total} 枚 · 每一格对应 {year} 年从 1 月 1 日（周五）起的一周；点击任意邮票查看详细信息，彩色邮票的详情里可点击「第n期《标题》」进入那一期。
       </p>
-      <p class="stamp-info" id="stamp-info" aria-live="polite">把鼠标放到邮票上（或键盘聚焦），这里会显示那一周的主题与详情；彩色邮票点击可进入对应那一期。</p>
+      <p class="stamp-info" id="stamp-info" aria-live="polite">点击任意邮票（灰色或彩色）查看那一格的主题与详细信息；彩色邮票的详情里会出现可点击的「第n期《标题》」链接。</p>
     </header>
     <ul class="stamp-sheet">
       {stamps.map((stamp) => (
         <li class="stamp-cell">
           {stamp.issue ? (
-            <a
+            <button
+              type="button"
               class="stamp-link"
-              href={withBase(`/weekly/${stamp.issue.id}/`)}
-              title={`第${stamp.issue.number}期 · ${stamp.issue.title}`}
-              data-info={`第 ${stamp.week} 周 · ${stamp.date} · 主题：${stamp.theme} · 已集到第${stamp.issue.number}期《${stamp.issue.title}》— 点击进入那一期`}
+              data-week={stamp.week}
+              data-date={stamp.date}
+              data-theme={stamp.theme}
+              data-issue={stamp.issue.number}
+              data-title={stamp.issue.title}
+              data-href={withBase(`/weekly/${stamp.issue.id}/`)}
+              aria-label={`第 ${stamp.week} 格：${stamp.theme}（${stamp.date}），已集到第${stamp.issue.number}期，点击查看详细信息`}
             >
               <span class="stamp stamp-lg is-collected">
                 <svg viewBox="0 0 96 120" aria-hidden="true"><use href={`#stamp-art-${stamp.week}`} /></svg>
               </span>
               <span class="stamp-name">第{stamp.issue.number}期</span>
-            </a>
+            </button>
           ) : (
-            <span
+            <button
+              type="button"
               class="stamp-link is-empty"
-              aria-label={`${year} 年第 ${stamp.week} 周（${stamp.theme} · ${stamp.date}）还没有周刊，邮票未集到`}
-              data-info={`第 ${stamp.week} 周 · ${stamp.date} · 主题：${stamp.theme} · 这一周还没发周刊，邮票未集到`}
-              tabindex="0"
+              data-week={stamp.week}
+              data-date={stamp.date}
+              data-theme={stamp.theme}
+              aria-label={`第 ${stamp.week} 格：${stamp.theme}（${stamp.date}），还没有周刊，点击查看详细信息`}
             >
               <span class="stamp stamp-lg">
                 <svg viewBox="0 0 96 120" aria-hidden="true"><use href={`#stamp-art-${stamp.week}`} /></svg>
               </span>
-            </span>
+            </button>
           )}
         </li>
       ))}
@@ -142,18 +149,27 @@ const footerOf = (theme: string) => {
   });
   const info = document.getElementById("stamp-info");
   const sheet = document.querySelector(".stamp-sheet");
-  const infoDefault = info?.textContent ?? "";
-  const showStampInfo = (target: EventTarget | null) => {
+  const selectStamp = (button: HTMLElement) => {
     if (!info) return;
-    const cell = target instanceof Element ? (target.closest(".stamp-link") as HTMLElement | null) : null;
-    info.textContent = cell?.dataset.info ?? infoDefault;
-    info.classList.toggle("is-active", Boolean(cell));
+    const { week, date, theme, issue, title, href } = button.dataset;
+    info.textContent = `第 ${week} 格 · ${date} · 主题：${theme}`;
+    if (issue && title && href) {
+      info.append(" · 对应周刊：");
+      const link = document.createElement("a");
+      link.className = "stamp-info-link";
+      link.href = href;
+      link.textContent = `第${issue}期《${title}》`;
+      info.append(link, "（点击进入该期）");
+    } else {
+      info.append(" · 这一期还没有周刊，邮票未集到");
+    }
+    info.classList.add("is-active");
+    sheet?.querySelectorAll(".stamp-link.is-selected").forEach((el) => el.classList.remove("is-selected"));
+    button.classList.add("is-selected");
   };
-  sheet?.addEventListener("mouseover", (event) => showStampInfo(event.target));
-  sheet?.addEventListener("mouseleave", () => showStampInfo(null));
-  sheet?.addEventListener("focusin", (event) => showStampInfo(event.target));
-  sheet?.addEventListener("focusout", (event) => {
-    if (!(event.relatedTarget instanceof Element && sheet.contains(event.relatedTarget))) showStampInfo(null);
+  sheet?.addEventListener("click", (event) => {
+    const button = event.target instanceof Element ? event.target.closest(".stamp-link") : null;
+    if (button instanceof HTMLElement) selectStamp(button);
   });
 </script>
 
@@ -273,6 +289,8 @@ const footerOf = (theme: string) => {
     min-height: 2.6em;
   }
   .stamp-info.is-active { color: var(--ink); }
+  .stamp-info-link { color: var(--a1); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .stamp-info-link:hover { filter: brightness(1.1); }
 
   .stamp-sheet {
     flex: 1 1 auto;
@@ -294,10 +312,18 @@ const footerOf = (theme: string) => {
     justify-items: center;
     gap: .4rem;
     width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: center;
     text-decoration: none;
     color: inherit;
+    cursor: pointer;
   }
-  .stamp-link.is-empty { cursor: default; }
+  .stamp-link.is-selected .stamp,
+  .stamp-link.is-selected .stamp-name { outline: 2px solid var(--a1); outline-offset: 4px; border-radius: 3px; }
+  .stamp-link.is-empty { cursor: pointer; }
   .stamp-lg { width: 100%; max-width: 96px; }
   .stamp-link:hover .stamp,
   .stamp-link:focus-visible .stamp { transform: scale(1.12) rotate(-2deg); }
@@ -310,7 +336,7 @@ const footerOf = (theme: string) => {
     transform: rotate(-3deg);
     transition: transform .16s ease;
   }
-  a.stamp-link:hover .stamp-name { transform: rotate(-3deg) scale(1.08); }
+  .stamp-link:hover .stamp-name { transform: rotate(-3deg) scale(1.08); }
 
   @media (max-width: 760px) {
     .weekly-stamps { width: 100%; max-width: 440px; }
