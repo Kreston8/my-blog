@@ -114,7 +114,7 @@ items:                    # 本期条目，按日期倒序展示
 会生成 `/weekly/`（列表，按期号倒序）、`/weekly/<id>/`（详情）、`/weekly/tags/<tag>/`（标签）。
 `/blog/` 仍是文章；导航栏里「周刊」「文章」并排。
 
-周刊页头右侧的「52 格进度墙」（`/weekly/52-weeks.svg`）在构建时由 `src/pages/weekly/52-weeks.svg.ts` 读取每周刊的 `pubDate` 生成：按 `src/consts.ts` 里 `WEEKLY_GOAL.year`（当前 2027）的 ISO 周（周一至周日）统计，哪一周发了周刊就点亮哪一格，同一周多期只亮一格，没发的周留白；顶栏「X / 52」与底部说明同步变化。跨年后把 `WEEKLY_GOAL.year` 改下一年即可，新增周刊后重新构建（push 到 main）自动生效。
+周刊页头右侧是「2027 集邮册」：[WeeklyStamps.astro](src/components/WeeklyStamps.astro) 里 52 枚简笔画邮票按 2027 年 ISO 周排列，每周一枚，主题取自那一周特有的日子 / 事件（春节、元宵、端午、七夕、中秋、重阳、日全食、节气与纪念日等，图案与配色见 `src/data/weeklyStamps.ts`）。构建时按每期周刊的 `pubDate` 自动点亮：哪一周发了周刊，对应邮票就变彩色，并在放大集邮册里用泼墨字体命名「第n期」（n 为 issue 号，点击跳转该期）；没发的周保持灰色、没有名字、不可点。页头缩略集邮册点击弹出放大版（`<dialog>`），鼠标经过任意邮票会微微放大。跨年后改 `WEEKLY_GOAL.year` 即可，新增周刊后重新构建（push 到 main）自动生效。
 
 ### 周刊投稿
 

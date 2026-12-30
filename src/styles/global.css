@@ -1,5 +1,14 @@
 @import './tokens.css';
 
+/* 周刊集邮册「第n期」用的泼墨手写体（Zhi Mang Xing 子集：第 / 期 / 数字） */
+@font-face {
+  font-family: "Weekly Brush";
+  src: url("/fonts/weekly-brush.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------------------------------------------------------------------------
    Kreston8 — the reading side of kreston8.xyz.
 
