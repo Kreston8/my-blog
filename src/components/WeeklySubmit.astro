@@ -5,15 +5,17 @@ import { withBase } from "../utils/withBase";
 interface Props {
   /** 在某一期详情页渲染时传入期号：会带上 ?issue=N 进入投稿页，并切换为文章内的上下间距。 */
   issue?: number;
+  /** 紧凑版：放进周刊页头左侧等窄位置时使用。 */
+  compact?: boolean;
 }
 
-const { issue } = Astro.props;
+const { issue, compact = false } = Astro.props;
 const visible = WEEKLY_SUBMIT.enabled;
 const href = withBase(issue ? `/weekly/submit/?issue=${issue}` : "/weekly/submit/");
 ---
 
 {visible && (
-  <section class:list={["weekly-submit", { "is-issue": Boolean(issue) }]} aria-label="周刊投稿">
+  <section class:list={["weekly-submit", { "is-issue": Boolean(issue), "is-compact": compact }]} aria-label="周刊投稿">
     <div class="weekly-submit-text">
       <p class="weekly-submit-kicker">{WEEKLY_SUBMIT.kicker}</p>
       <h2 class="weekly-submit-title">{WEEKLY_SUBMIT.title}</h2>
@@ -37,6 +39,18 @@ const href = withBase(issue ? `/weekly/submit/?issue=${issue}` : "/weekly/submit
     background: var(--bg2);
   }
   .weekly-submit.is-issue { margin: 2rem 0 0; }
+  /* 紧凑版：嵌在周刊页头左侧，去掉上下外边距并收紧字号 */
+  .weekly-submit.is-compact {
+    margin: 0;
+    max-width: 480px;
+    padding: .7rem .85rem;
+    gap: .6rem .9rem;
+  }
+  .weekly-submit.is-compact .weekly-submit-text { gap: .15rem; }
+  .weekly-submit.is-compact .weekly-submit-kicker { font-size: .625rem; }
+  .weekly-submit.is-compact .weekly-submit-title { font-size: .9375rem; }
+  .weekly-submit.is-compact .weekly-submit-desc { font-size: .71875rem; line-height: 1.55; }
+  .weekly-submit.is-compact .weekly-submit-action { height: 1.8rem; padding: 0 .7rem; font-size: .72rem; }
 
   .weekly-submit-text { display: grid; gap: .2rem; min-width: 0; }
   .weekly-submit-kicker {

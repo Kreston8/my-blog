@@ -16,6 +16,7 @@ const issues = (await getCollection("weekly")).sort(
 
 <SiteLayout title={`${PAGE_COPY.weekly.title} | ${SITE_TITLE}`} description={PAGE_COPY.weekly.description}>
   <PageHeader title={PAGE_COPY.weekly.title} description={PAGE_COPY.weekly.description} meta={`${issues.length} 期`}>
+    <WeeklySubmit compact />
     <img
       slot="aside"
       class="weekly-52"
@@ -26,8 +27,6 @@ const issues = (await getCollection("weekly")).sort(
       decoding="async"
     />
   </PageHeader>
-
-  <WeeklySubmit />
 
   <div class="weekly-layout">
     <section>
