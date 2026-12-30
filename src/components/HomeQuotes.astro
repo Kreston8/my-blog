@@ -1,21 +1,46 @@
 ---
 /**
- * 首页右栏的一张便签：轮播站内自己写过的话（周刊引语 / 工具箱各段导语）。
+ * 首页右栏的一张便签：轮播 30 条数据库 / 运维 / 工程手记，按分类标注（不署来源、不编出处）。
  * 自动轮换，可点「换一句」手动翻；悬停或聚焦时暂停，尊重 prefers-reduced-motion。
  */
 const notes = [
-  { text: "备份是买保险，恢复演练是确认保单不是一张废纸。", source: "周刊 · 第 2 期" },
-  { text: "备份的唯一评判标准是「能不能恢复」，不是「跑没跑完」。", source: "工具箱 · 备份与恢复" },
-  { text: "先有基线，再谈优化。没有数字的优化结论等于没做。", source: "工具箱 · 性能与压测" },
-  { text: "结论要有出处：官方文档 > 博客，执行计划 > 感觉。", source: "工具箱 · 学习与查证" },
-  { text: "指标不在多，在于「出问题时能指着它说话」。", source: "工具箱 · 监控与告警" },
+  { text: "备份是买保险，恢复演练是确认保单不是一张废纸。", category: "备份与恢复" },
+  { text: "备份的唯一评判标准是「能不能恢复」，不是「跑没跑完」。", category: "备份" },
+  { text: "没有演练过的备份，只算一份心理安慰。", category: "恢复演练" },
+  { text: "高可用不是「不会坏」，而是「坏了没人发现」。", category: "高可用" },
+  { text: "主从切换最贵的不是那几秒，而是切换之后没人敢确认哪份数据是对的。", category: "高可用" },
+  { text: "迁移前先量数据、量窗口、量回滚时间；三样缺一样，就别定上线时间。", category: "数据迁移" },
+  { text: "能做双写的迁移，就不要做停机维护的迁移。", category: "数据迁移" },
+  { text: "先有基线，再谈优化。没有数字的优化结论等于没做。", category: "性能" },
+  { text: "慢查询日志不会骗人，感觉会。", category: "性能" },
+  { text: "压测不是证明系统能扛，而是找出它先从哪里垮。", category: "压测" },
+  { text: "索引不是越多越好，写放大和优化器都要为它买单。", category: "索引" },
+  { text: "执行计划变了，SQL 没变，性能也会变。", category: "索引" },
+  { text: "事务里的每一次远程调用，都是把锁的时间租给了别人。", category: "事务" },
+  { text: "大事务是隐形炸弹：它不在的时候一切正常，炸的时候全库排队。", category: "锁与事务" },
+  { text: "缓存能救急，救不了错；不一致的数据加一层缓存，只是把它藏得更深。", category: "缓存" },
+  { text: "监控不是仪表盘收藏夹，是出问题时能指着说话的证据链。", category: "监控" },
+  { text: "告警宁可少一条真，也别多十条狼来了。", category: "告警" },
+  { text: "容量规划不是预测未来，是提前知道先撞到哪面墙。", category: "容量规划" },
+  { text: "变更管理不是流程表演：谁改的、改了什么、怎么回滚，三句话答不上来就别上生产。", category: "变更管理" },
+  { text: "回滚方案写不出来的时候，说明这趟变更还没准备好。", category: "上线" },
+  { text: "能自动化的重活，别交给凌晨三点的自己。", category: "自动化" },
+  { text: "脚本跑通一次不叫可靠，跑挂十次还能自愈才叫。", category: "自动化" },
+  { text: "故障复盘要追系统漏洞，不要追人；人只会换个时间再犯同样的错。", category: "故障复盘" },
+  { text: "值班最怕的不是报警，而是「一切正常」的时候没人敢确认。", category: "值班" },
+  { text: "安全不是加一道防火墙，而是默认不相信任何输入。", category: "安全" },
+  { text: "权限给到够用就好，多给的那一点，迟早会被误用。", category: "权限" },
+  { text: "文档写给未来的自己看：他不知道今天发生了什么，只知道你写了什么。", category: "文档" },
+  { text: "数据一致性没有「差不多」，只有对账和对不上两种状态。", category: "数据一致性" },
+  { text: "分库分表是最后一张牌，先把单表跑明白再谈水平扩展。", category: "分库分表" },
+  { text: "好的架构不是画出来的，是删掉不必要的依赖之后剩下的。", category: "架构" },
 ];
 ---
 
 <figure class="note-card" data-notes={JSON.stringify(notes)}>
   <blockquote data-note-text>{notes[0].text}</blockquote>
   <figcaption>
-    <span class="note-source" data-note-source>— {notes[0].source}</span>
+    <span class="note-source" data-note-source>分类 · {notes[0].category}</span>
     <button type="button" class="note-shuffle" data-note-next aria-label="换一句">换一句 ↻</button>
   </figcaption>
 </figure>
@@ -35,7 +60,7 @@ const notes = [
       const note = notes[i];
       if (!note) return;
       text.textContent = note.text;
-      source.textContent = `— ${note.source}`;
+      source.textContent = `分类 · ${note.category}`;
     };
 
     const advance = () => {
