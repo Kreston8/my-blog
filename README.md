@@ -11,7 +11,7 @@
 ## 功能
 
 - Markdown/MDX、代码高亮、一键复制和可选文章头图
-- 周刊与文章两条内容线（/weekly/ 与 /blog/），各有列表、标签与详情页
+- 周刊与文章两条内容线（/weekly/ 与 /blog/），各有列表、标签与详情页；周刊列表页与每期详情页都带投稿入口（/weekly/submit/）
 - 项目、导航（工具 + 链接合并）、关于（含友链）各自独立成页（/projects/ /navigation/ /about/）；旧地址 /toolbox/、/links/ 已通过 public/_redirects 301 到 /navigation/，/friends/ 301 到 /about/
 - 专题、标签、年份归档
 - 零依赖静态文章搜索，支持标题、摘要和标签
@@ -113,6 +113,14 @@ items:                    # 本期条目，按日期倒序展示
 
 会生成 `/weekly/`（列表，按期号倒序）、`/weekly/<id>/`（详情）、`/weekly/tags/<tag>/`（标签）。
 `/blog/` 仍是文章；导航栏里「周刊」「文章」并排。
+
+### 周刊投稿
+
+`/weekly/` 列表页和每期 `/weekly/<id>/` 详情页都会显示投稿入口，指向 `/weekly/submit/`。
+读者投的是**单条推荐**——一个有意思的网站、项目、工具、文章、语录或图片，不是整期周刊；每条会归入某一期周刊的对应分类（网站 / 项目 / 工具 / 文章 / 语录 / 图片），每期每个分类收 1–2 条。
+投稿页把表单内容整理成一段文字，交给读者的邮件客户端（`mailto:`）或 GitHub Issue，不经过本站服务器，也不需要额外的接口或密钥。
+收件邮箱、GitHub 仓库与 Label、推荐类型、文案都在 `src/consts.ts` 的 `WEEKLY_SUBMIT` 里配置；`enabled: false` 时入口和表单一起隐藏。
+在 GitHub 提交的投稿会带上 `周刊投稿` label（仓库里没有这个 label 时 GitHub 会忽略，可自行新建）。
 
 ## 搜索
 

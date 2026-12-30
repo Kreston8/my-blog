@@ -15,6 +15,30 @@ export const EMAIL_SUBSCRIBE = {
   note: "新一期周刊发到邮箱，可随时退订。",
 } as const;
 
+// 周刊投稿：读者推荐自己发现的有意思的网站、项目、工具、文章、语录或图片（不是投整期周刊）。
+// 每期周刊按分类各收 1–2 条，投稿会归到对应分类里。入口同时显示在周刊列表页与每期详情页，
+// 表单指向 /weekly/submit/；投稿不经过本站服务器——投稿页在浏览器里拼好邮件（mailto）
+// 或 GitHub Issue 链接，由读者自己发出。enabled=false 时隐藏入口。
+export const WEEKLY_SUBMIT = {
+  enabled: true,
+  kicker: "投稿",
+  title: "推荐有趣的东西",
+  description: "发现有意思的网站、项目、工具、文章、语录或图片？推荐给周刊。",
+  cta: "推荐一个",
+  email: "kreston8@163.com",
+  githubRepo: "Kreston8/my-blog",
+  githubLabel: "周刊投稿",
+  types: [
+    { name: "网站", hint: "有意思的站点、在线小实验、冷门宝藏页", requireLink: true },
+    { name: "项目", hint: "开源项目、独立作品、GitHub 上的好玩仓库", requireLink: true },
+    { name: "工具", hint: "顺手的软件、插件、命令行小工具", requireLink: true },
+    { name: "文章", hint: "好读的博文、教程、清单或帖子", requireLink: true },
+    { name: "语录", hint: "一句话、一段书摘，或你自己写过的一句", requireLink: false },
+    { name: "图片", hint: "有意思的插画、摄影、截图或梗图，给图片或原帖链接", requireLink: true },
+  ],
+  note: "选中的会写进某一期周刊的对应分类，并注明推荐人；链接和措辞可能会被精简。",
+} as const;
+
 // 底部赞赏弹窗：微信与支付宝收款码图片，替换 public/support/ 下同名文件即可更新。
 export const SUPPORT = {
   label: "赞赏",
@@ -31,6 +55,11 @@ export const PAGE_COPY = {
   weekly: {
     title: "唐浩的周刊",
     description: "每周一份清单：做了什么、读了什么、有什么值得留下。",
+    descriptionItalic: false,
+  },
+  weeklySubmit: {
+    title: "投稿",
+    description: "推荐你最近发现的有意思的网站、项目、工具、文章、语录或图片：写清楚它是什么、有趣在哪，合适的会出现在之后的某一期周刊里。",
     descriptionItalic: false,
   },
   blog: {

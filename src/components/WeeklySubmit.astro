@@ -1,0 +1,83 @@
+---
+import { WEEKLY_SUBMIT } from "../consts";
+import { withBase } from "../utils/withBase";
+
+interface Props {
+  /** 在某一期详情页渲染时传入期号：会带上 ?issue=N 进入投稿页，并切换为文章内的上下间距。 */
+  issue?: number;
+}
+
+const { issue } = Astro.props;
+const visible = WEEKLY_SUBMIT.enabled;
+const href = withBase(issue ? `/weekly/submit/?issue=${issue}` : "/weekly/submit/");
+---
+
+{visible && (
+  <section class:list={["weekly-submit", { "is-issue": Boolean(issue) }]} aria-label="周刊投稿">
+    <div class="weekly-submit-text">
+      <p class="weekly-submit-kicker">{WEEKLY_SUBMIT.kicker}</p>
+      <h2 class="weekly-submit-title">{WEEKLY_SUBMIT.title}</h2>
+      <p class="weekly-submit-desc">{WEEKLY_SUBMIT.description}</p>
+    </div>
+    <a class="weekly-submit-action" href={href}>{WEEKLY_SUBMIT.cta} <span aria-hidden="true">→</span></a>
+  </section>
+)}
+
+<style>
+  .weekly-submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .9rem 1.25rem;
+    margin: 0 0 2rem;
+    padding: .95rem 1.1rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--a1);
+    background: var(--bg2);
+  }
+  .weekly-submit.is-issue { margin: 2rem 0 0; }
+
+  .weekly-submit-text { display: grid; gap: .2rem; min-width: 0; }
+  .weekly-submit-kicker {
+    margin: 0;
+    color: var(--a1);
+    font-family: var(--font-family-mono);
+    font-size: .6875rem;
+    letter-spacing: .08em;
+  }
+  .weekly-submit-title {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-family-serif);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .weekly-submit-desc { margin: 0; color: var(--ink2); font-size: .8125rem; line-height: 1.65; }
+
+  .weekly-submit-action {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    height: 2rem;
+    padding: 0 .85rem;
+    border: 1px solid var(--a1);
+    border-radius: 3px;
+    background: var(--a1);
+    color: var(--bg);
+    font-family: var(--font-family-text);
+    font-size: .75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: filter .15s ease;
+  }
+  .weekly-submit-action:hover { filter: brightness(1.08); text-decoration: none; }
+
+  @media (max-width: 560px) {
+    .weekly-submit { padding: .85rem .9rem; }
+    .weekly-submit-action { width: 100%; justify-content: center; }
+  }
+</style>

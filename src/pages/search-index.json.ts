@@ -1,6 +1,6 @@
 import { getCollection, getEntry } from "astro:content";
 import type { APIRoute } from "astro";
-import { PAGE_COPY, PROJECTS, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { PAGE_COPY, PROJECTS, SITE_DESCRIPTION, SITE_TITLE, WEEKLY_SUBMIT } from "../consts";
 import { NAV_GROUPS, SITE_PICKS } from "../data/links";
 import { TOOL_GROUPS } from "../data/tools";
 import type { SearchIndexItem } from "../utils/search";
@@ -119,6 +119,15 @@ export const GET: APIRoute = async () => {
       pubDate: PAGES_DATE,
       url: withBase("/weekly/"),
       content: PAGE_COPY.weekly.description,
+    },
+    {
+      id: "page-weekly-submit",
+      title: `周刊${PAGE_COPY.weeklySubmit.title}`,
+      description: PAGE_COPY.weeklySubmit.description,
+      tags: ["周刊", WEEKLY_SUBMIT.kicker],
+      pubDate: PAGES_DATE,
+      url: withBase("/weekly/submit/"),
+      content: trimContent(PAGE_COPY.weeklySubmit.description),
     },
     {
       id: "page-blog",

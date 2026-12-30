@@ -1,0 +1,430 @@
+---
+import PageHeader from "../../components/PageHeader.astro";
+import { PAGE_COPY, SITE_TITLE, SITE_URL, WEEKLY_SUBMIT } from "../../consts";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { withBase } from "../../utils/withBase";
+
+const enabled = WEEKLY_SUBMIT.enabled;
+const defaultType = WEEKLY_SUBMIT.types[0].name;
+
+// 没有 JavaScript 时的保底链接；脚本跑起来后会随表单内容实时改写。
+const blankBody = ["周刊投稿", "", "标题：", "链接：", "说明：", "", "投稿人：", "联系方式："].join("\n");
+const mailtoHref = `mailto:${WEEKLY_SUBMIT.email}?subject=${encodeURIComponent(`[周刊投稿] ${defaultType}`)}&body=${encodeURIComponent(blankBody)}`;
+const githubFallbackUrl = `https://github.com/${WEEKLY_SUBMIT.githubRepo}/issues/new?${new URLSearchParams({
+  title: "[周刊投稿] 标题",
+  body: blankBody,
+  labels: WEEKLY_SUBMIT.githubLabel,
+}).toString()}`;
+---
+
+<SiteLayout
+  title={`${PAGE_COPY.weeklySubmit.title} | ${PAGE_COPY.weekly.title} | ${SITE_TITLE}`}
+  description={PAGE_COPY.weeklySubmit.description}
+>
+  <PageHeader title={PAGE_COPY.weeklySubmit.title} description={PAGE_COPY.weeklySubmit.description} />
+
+  {enabled ? (
+    <>
+      <p class="submit-context" data-submit-context hidden></p>
+
+      <div class="submit-layout">
+        <div class="submit-main">
+          <form
+            class="submit-form"
+            id="weekly-submit-form"
+            novalidate
+            data-email={WEEKLY_SUBMIT.email}
+            data-repo={WEEKLY_SUBMIT.githubRepo}
+            data-label={WEEKLY_SUBMIT.githubLabel}
+            data-site={SITE_URL}
+          >
+            <fieldset class="submit-field">
+              <legend class="submit-label">推荐类型</legend>
+              <p class="submit-tip">投的是单条推荐，不是整期周刊：每期按上面 {WEEKLY_SUBMIT.types.length} 个分类各收 1–2 条，挑一个你觉得有意思的就行。</p>
+              <div class="submit-types">
+                {WEEKLY_SUBMIT.types.map((type, index) => (
+                  <label class="submit-type">
+                    <input type="radio" name="type" value={type.name} checked={index === 0} data-require-link={type.requireLink ? "true" : "false"} />
+                    <span class="submit-type-name">{type.name}</span>
+                    <span class="submit-type-hint">{type.hint}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="submit-grid">
+              <label class="submit-field">
+                <span class="submit-label">名称 <span class="submit-required">必填</span></span>
+                <input name="title" type="text" required maxlength="60" placeholder="网站、项目、工具、文章、语录或图片的名字" autocomplete="off" />
+              </label>
+              <label class="submit-field">
+                <span class="submit-label">链接 <span class="submit-required" data-url-required>必填</span></span>
+                <input name="url" type="url" required maxlength="200" placeholder="https://…" inputmode="url" spellcheck="false" autocomplete="off" />
+              </label>
+            </div>
+
+            <label class="submit-field">
+              <span class="submit-label">一句话推荐 <span class="submit-required">必填</span></span>
+              <textarea
+                name="note"
+                required
+                maxlength="300"
+                rows="4"
+                placeholder="它是什么？有趣在哪？为什么值得周刊读者点开看看？"></textarea>
+            </label>
+
+            <div class="submit-grid">
+              <label class="submit-field">
+                <span class="submit-label">怎么称呼你</span>
+                <input name="author" type="text" maxlength="24" placeholder="可选，默认匿名读者" autocomplete="nickname" />
+              </label>
+              <label class="submit-field">
+                <span class="submit-label">联系方式</span>
+                <input name="contact" type="text" maxlength="60" placeholder="可选，邮箱或微信，便于确认" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="submit-actions">
+              <button class="submit-primary" type="submit">用邮件推荐</button>
+              <button class="submit-secondary" type="button" data-submit-copy>复制推荐内容</button>
+              <a class="submit-link" id="weekly-submit-github" href={githubFallbackUrl} target="_blank" rel="noopener noreferrer">
+                在 GitHub 提交 Issue <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <p class="submit-status" id="weekly-submit-status" role="status" aria-live="polite">
+              表单只在你自己的浏览器里拼内容，不经过本站服务器：点「用邮件推荐」会在邮件客户端里生成一封写好的邮件，收件人是{" "}
+              {WEEKLY_SUBMIT.email}；点「复制推荐内容」可以粘贴到任意邮箱。
+            </p>
+          </form>
+
+          <noscript>
+            <p class="submit-note">
+              这个表单需要 JavaScript 才能拼出邮件。也可以直接发邮件到
+              <a href={`mailto:${WEEKLY_SUBMIT.email}`}>{WEEKLY_SUBMIT.email}</a>，或到
+              <a href={githubFallbackUrl} target="_blank" rel="noopener noreferrer">GitHub</a> 提交 Issue。
+            </p>
+          </noscript>
+        </div>
+
+        <aside class="submit-rail">
+          <section class="submit-panel">
+            <h2 class="submit-panel-title">可以推荐什么</h2>
+            <ul class="submit-list">
+              {WEEKLY_SUBMIT.types.map((type) => (
+                <li>
+                  <strong>{type.name}</strong>
+                  <span>{type.hint}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section class="submit-panel">
+            <h2 class="submit-panel-title">之后会怎样</h2>
+            <p class="submit-panel-note">{WEEKLY_SUBMIT.note}</p>
+            <p class="submit-panel-note">不想署名可以留空，默认写成「匿名读者」。</p>
+          </section>
+          <section class="submit-panel">
+            <h2 class="submit-panel-title">直接联系</h2>
+            <p class="submit-panel-note"><a href={mailtoHref}>{WEEKLY_SUBMIT.email}</a></p>
+            <p class="submit-panel-note">
+              <a href={githubFallbackUrl} target="_blank" rel="noopener noreferrer">在 GitHub 提 Issue</a>
+            </p>
+          </section>
+        </aside>
+      </div>
+
+      <p class="submit-back"><a href={withBase("/weekly/")}>← 全部周刊</a></p>
+    </>
+  ) : (
+    <p class="submit-closed">
+      投稿暂时关闭。可以直接发邮件到 <a href={`mailto:${WEEKLY_SUBMIT.email}`}>{WEEKLY_SUBMIT.email}</a>。
+    </p>
+  )}
+</SiteLayout>
+
+<script>
+  const form = document.getElementById("weekly-submit-form");
+
+  if (form instanceof HTMLFormElement) {
+    const formEl = form;
+    const email = formEl.dataset.email ?? "";
+    const repo = formEl.dataset.repo ?? "";
+    const label = formEl.dataset.label ?? "";
+    const site = formEl.dataset.site ?? "";
+    const status = document.getElementById("weekly-submit-status");
+    const githubLink = document.getElementById("weekly-submit-github");
+    const copyButton = formEl.querySelector<HTMLButtonElement>("[data-submit-copy]");
+    const context = document.querySelector<HTMLElement>("[data-submit-context]");
+
+    const issueParam = Number(new URLSearchParams(window.location.search).get("issue"));
+    const issue = Number.isInteger(issueParam) && issueParam > 0 ? issueParam : null;
+    const defaultType = formEl.querySelector<HTMLInputElement>('input[name="type"]:checked')?.value ?? "周刊投稿";
+    const urlInput = formEl.querySelector<HTMLInputElement>('input[name="url"]');
+    const urlRequired = formEl.querySelector<HTMLElement>("[data-url-required]");
+
+    type Draft = { type: string; title: string; url: string; note: string; author: string; contact: string };
+
+    const readField = (name: string): string => {
+      const control = formEl.elements.namedItem(name);
+      if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) return control.value.trim();
+      return "";
+    };
+
+    const readDraft = (): Draft => ({
+      type: formEl.querySelector<HTMLInputElement>('input[name="type"]:checked')?.value ?? defaultType,
+      title: readField("title"),
+      url: readField("url"),
+      note: readField("note"),
+      author: readField("author"),
+      contact: readField("contact"),
+    });
+
+    const subjectOf = (draft: Draft) => `[周刊投稿] ${draft.type}：${draft.title || "（未填名称）"}`;
+
+    const bodyOf = (draft: Draft) =>
+      [
+        `周刊投稿 · ${draft.type}`,
+        "",
+        `名称：${draft.title || "（未填）"}`,
+        `链接：${draft.url || "（未填）"}`,
+        `推荐理由：${draft.note || "（未填）"}`,
+        "",
+        `推荐人：${draft.author || "匿名读者"}`,
+        `联系方式：${draft.contact || "（未填）"}`,
+        ...(issue ? [`来源：从第 ${issue} 期页面投来`] : []),
+        "",
+        `—— 来自 ${site}/weekly/submit/`,
+      ].join("\n");
+
+    const mailtoUrl = (draft: Draft) =>
+      `mailto:${email}?subject=${encodeURIComponent(subjectOf(draft))}&body=${encodeURIComponent(bodyOf(draft))}`;
+
+    const issueUrl = (draft: Draft) => {
+      const query = new URLSearchParams({ title: `[周刊投稿] ${draft.title || "（未填名称）"}`, body: bodyOf(draft) });
+      if (label) query.set("labels", label);
+      return `https://github.com/${repo}/issues/new?${query.toString()}`;
+    };
+
+    const setStatus = (message: string, done = false) => {
+      if (!status) return;
+      status.textContent = message;
+      status.dataset.state = done ? "done" : "idle";
+    };
+
+    const selectedType = () => formEl.querySelector<HTMLInputElement>('input[name="type"]:checked');
+
+    const sync = () => {
+      const needsLink = selectedType()?.dataset.requireLink !== "false";
+      if (urlInput) urlInput.required = needsLink;
+      if (urlRequired) urlRequired.hidden = !needsLink;
+      if (githubLink instanceof HTMLAnchorElement) githubLink.href = issueUrl(readDraft());
+    };
+
+    const missingHint = () =>
+      selectedType()?.dataset.requireLink === "false" ? "请先填好名称和一句话推荐" : "请先填好名称、链接和一句话推荐";
+
+    if (context && issue) {
+      context.textContent = `你从第 ${issue} 期过来：推荐默认用于之后的周刊；如果是这一期的补充或勘误，在推荐理由里写明即可。`;
+      context.hidden = false;
+    }
+
+    sync();
+    formEl.addEventListener("input", sync);
+    formEl.addEventListener("change", sync);
+
+    const copyText = async (text: string): Promise<boolean> => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      try {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    };
+
+    formEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!formEl.reportValidity()) {
+        setStatus(`${missingHint()}。`);
+        return;
+      }
+      const draft = readDraft();
+      const anchor = document.createElement("a");
+      anchor.href = mailtoUrl(draft);
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setStatus(
+        `已生成邮件草稿，收件人是 ${email}；在邮件客户端里确认后发送即可。没有弹出邮件客户端的话，点「复制推荐内容」再手动粘贴。`,
+        true,
+      );
+    });
+
+    copyButton?.addEventListener("click", async () => {
+      if (!formEl.reportValidity()) {
+        setStatus(`${missingHint()}，再复制推荐内容。`);
+        return;
+      }
+      const draft = readDraft();
+      const text = [`收件人：${email}`, `主题：${subjectOf(draft)}`, "", bodyOf(draft)].join("\n");
+      const ok = await copyText(text);
+      setStatus(
+        ok ? `已复制推荐内容，粘贴到邮件里发给 ${email} 即可。` : `复制失败，请手动发邮件到 ${email}。`,
+        ok,
+      );
+    });
+  }
+</script>
+
+<style>
+  .submit-context {
+    margin: 0 0 1.25rem;
+    padding: .6rem .8rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--a1);
+    background: var(--bg2);
+    color: var(--ink2);
+    font-size: .8125rem;
+    line-height: 1.65;
+  }
+
+  .submit-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .submit-main { min-width: 0; max-width: var(--reading-max-width); }
+
+  .submit-form { display: grid; gap: 1.1rem; }
+  .submit-field { display: grid; gap: .35rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .submit-label {
+    display: block;
+    margin: 0;
+    padding: 0;
+    color: var(--ink2);
+    font-family: var(--font-family-mono);
+    font-size: .6875rem;
+    letter-spacing: .04em;
+  }
+  .submit-required { color: var(--a1); }
+  .submit-tip { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.65; }
+
+  .submit-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .submit-type {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: .5rem;
+    align-items: center;
+    padding: .55rem .65rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--card);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .submit-type:hover { border-color: var(--a1); }
+  .submit-type:has(input:checked) { border-color: var(--a1); background: var(--bg2); }
+  .submit-type input { width: auto; margin: 0; accent-color: var(--a1); }
+  .submit-type-name { color: var(--ink); font-size: .8125rem; font-weight: 500; }
+  .submit-type-hint { grid-column: 2; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+
+  .submit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+  .submit-form input[type="text"],
+  .submit-form input[type="url"],
+  .submit-form textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: .5rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-family-text);
+    font-size: .875rem;
+    line-height: 1.6;
+    transition: border-color .15s ease;
+  }
+  .submit-form textarea { min-height: 6rem; resize: vertical; }
+  .submit-form input::placeholder,
+  .submit-form textarea::placeholder { color: var(--muted); opacity: 1; }
+  .submit-form input[type="text"]:focus,
+  .submit-form input[type="url"]:focus,
+  .submit-form textarea:focus { border-color: var(--a1); }
+
+  .submit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+  .submit-primary,
+  .submit-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.1rem;
+    padding: 0 .95rem;
+    border-radius: 3px;
+    font-family: var(--font-family-text);
+    font-size: .8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: filter .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .submit-primary { border: 1px solid var(--a1); background: var(--a1); color: var(--bg); }
+  .submit-primary:hover { filter: brightness(1.08); }
+  .submit-secondary { border: 1px solid var(--line); background: transparent; color: var(--ink2); }
+  .submit-secondary:hover { border-color: var(--a1); color: var(--a1); }
+  .submit-link { margin-left: auto; color: var(--muted); font-family: var(--font-family-mono); font-size: .75rem; }
+  .submit-link:hover { color: var(--a1); }
+
+  .submit-status { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.7; }
+  .submit-status[data-state="done"] { color: var(--a2); }
+  .submit-note { margin: .9rem 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.7; }
+
+  .submit-rail { display: grid; gap: 1.5rem; }
+  .submit-panel { padding-top: .85rem; border-top: 1px solid var(--line); }
+  .submit-panel-title {
+    margin: 0 0 .55rem;
+    color: var(--ink);
+    font-family: var(--font-family-mono);
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .1em;
+  }
+  .submit-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+  .submit-list li { display: grid; gap: .1rem; }
+  .submit-list strong { color: var(--ink2); font-size: .8125rem; font-weight: 500; }
+  .submit-list span { color: var(--muted); font-size: .75rem; line-height: 1.55; }
+  .submit-panel-note { margin: 0 0 .4rem; color: var(--muted); font-size: .8125rem; line-height: 1.65; }
+  .submit-panel-note:last-child { margin-bottom: 0; }
+  .submit-panel-note a { color: var(--ink2); }
+  .submit-panel-note a:hover { color: var(--a1); }
+
+  .submit-back { margin: 2rem 0 0; font-size: .8125rem; }
+  .submit-closed { margin: 0; padding: 2rem 0; color: var(--muted); font-size: .875rem; }
+
+  @media (max-width: 900px) {
+    .submit-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  }
+  @media (max-width: 560px) {
+    .submit-grid,
+    .submit-types { grid-template-columns: minmax(0, 1fr); }
+    .submit-link { margin-left: 0; }
+    .submit-primary,
+    .submit-secondary { flex: 1 1 auto; }
+  }
+</style>

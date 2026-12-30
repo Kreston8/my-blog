@@ -5,6 +5,7 @@ import FormattedDate from "../../components/FormattedDate.astro";
 import SupportCta from "../../components/SupportCta.astro";
 import ViewCounter from "../../components/ViewCounter.astro";
 import WeeklySidebar from "../../components/WeeklySidebar.astro";
+import WeeklySubmit from "../../components/WeeklySubmit.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { taxonomySlug } from "../../utils/content";
@@ -84,6 +85,8 @@ const nextIssue = currentIndex >= 0 && currentIndex < allIssues.length - 1 ? all
         </a>
       )}
     </nav>
+
+    <WeeklySubmit issue={issue.data.issue} />
 
     <SupportCta />
 
