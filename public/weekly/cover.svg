@@ -5,7 +5,7 @@
   <text x="450" y="42" text-anchor="end" fill="#6b6c66" font-family="'Consolas', 'Courier New', monospace" font-size="12">NO.---</text>
   <line x1="30" y1="56" x2="450" y2="56" stroke="#d6d4c9" stroke-width="1"/>
 
-  <text x="30" y="130" fill="#1a1c1e" font-family="'Georgia', 'Songti SC', 'Noto Serif SC', serif" font-size="34" font-weight="600">唐浩的周刊</text>
+  <text x="30" y="130" fill="#1a1c1e" font-family="'Georgia', 'Songti SC', 'Noto Serif SC', serif" font-size="34" font-weight="600">唐浩科技周刊</text>
   <text x="30" y="164" fill="#6b6c66" font-family="'Consolas', 'Courier New', monospace" font-size="12">每周一份清单</text>
   <line x1="30" y1="196" x2="450" y2="196" stroke="#d6d4c9" stroke-width="1"/>
   <rect x="360" y="216" width="90" height="90" fill="none" stroke="#a83c1c" stroke-width="1.2"/>

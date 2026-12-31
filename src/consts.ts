@@ -3,7 +3,7 @@ export const SITE_TITLE = "Kreston8";
 export const SITE_DESCRIPTION = "数据库与运维，顺便做点小工具。";
 export const SITE_URL = "https://kreston8.xyz";
 export const COPYRIGHT_NAME = "唐浩";
-export const WEEKLY_TITLE = "唐浩的周刊";
+export const WEEKLY_TITLE = "唐浩科技周刊";
 // 邮箱订阅：follow.it 订阅表单；enabled=false 或 action 为空时不渲染入口。
 export const EMAIL_SUBSCRIBE = {
   enabled: true,
@@ -60,7 +60,7 @@ export const SUPPORT = {
 // 静态页面标题与概述：同时用于页面标题区域和 SEO description。
 export const PAGE_COPY = {
   weekly: {
-    title: "唐浩的周刊",
+    title: "唐浩科技周刊",
     description: "每周一份清单：做了什么、读了什么、有什么值得留下。",
     descriptionItalic: false,
   },
