@@ -7,11 +7,10 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import { PAGE_COPY, PROJECTS, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { NAV_GROUPS, SITE_PICKS } from "../data/links";
 import { TOOL_GROUPS } from "../data/tools";
+import { getPublishedPosts } from "../utils/blog";
 import { withBase } from "../utils/withBase";
 
-const allPosts = (await getCollection("blog")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const allPosts = await getPublishedPosts();
 const allIssues = (await getCollection("weekly")).sort((a, b) => b.data.issue - a.data.issue);
 const posts = allPosts.slice(0, 4);
 const issues = allIssues.slice(0, 4);
@@ -47,7 +46,7 @@ const feed = [
     tone: "project" as const,
     href: `/projects/${project.id}/`,
     title: project.title,
-    date: new Date(project.releaseDate),
+    date: new Date(project.releaseDate as string),
   })),
 ].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 const updates = feed.slice(0, 12);

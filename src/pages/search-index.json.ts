@@ -4,6 +4,7 @@ import { PAGE_COPY, PROJECTS, SITE_DESCRIPTION, SITE_TITLE, WEEKLY_SUBMIT } from
 import { NAV_GROUPS, SITE_PICKS } from "../data/links";
 import { TOOL_GROUPS } from "../data/tools";
 import type { SearchIndexItem } from "../utils/search";
+import { getPublishedPosts } from "../utils/blog";
 import { withBase } from "../utils/withBase";
 
 /** 把 Markdown / HTML 揉成一行纯文本：只留读得到的字，供全文检索用。 */
@@ -27,7 +28,7 @@ const PAGES_DATE = "2026-01-01T00:00:00.000Z";
 
 export const GET: APIRoute = async () => {
   const [posts, issues, about] = await Promise.all([
-    getCollection("blog"),
+    getPublishedPosts(),
     getCollection("weekly"),
     getEntry("about", "index"),
   ]);

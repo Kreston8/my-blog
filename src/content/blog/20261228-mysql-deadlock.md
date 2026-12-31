@@ -1,7 +1,7 @@
 ---
 title: 一条没走索引的 UPDATE，是怎么把整张表锁住的？
 description: InnoDB 没有表锁？那是没遇到全表扫描的 UPDATE。从 performance_schema 的锁等待现场出发，看懂记录锁、间隙锁、临键锁，以及死锁日志该怎么读、怎么防。
-pubDate: 2026-12-28
+pubDate: 2027-01-02T08:00:00+08:00
 collection: DBA 手记
 collectionDescription: 从五个线上现场出发，把执行计划、锁、复制、备份恢复与表膨胀一次讲清楚。
 tags: [MySQL, InnoDB, 死锁, 锁]

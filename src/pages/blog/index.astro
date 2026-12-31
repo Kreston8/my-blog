@@ -1,18 +1,19 @@
 ---
-import { getCollection } from "astro:content";
 import ArchiveLink from "../../components/ArchiveLink.astro";
 import BlogSidebar from "../../components/BlogSidebar.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import PostList from "../../components/PostList.astro";
 import { PAGE_COPY, SITE_TITLE } from "../../consts";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getPublishedPosts } from "../../utils/blog";
 
-const posts = (await getCollection("blog")).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = await getPublishedPosts();
 ---
+
 <SiteLayout title={`${PAGE_COPY.blog.title} | ${SITE_TITLE}`} description={PAGE_COPY.blog.description}>
   <PageHeader title={PAGE_COPY.blog.title} description={PAGE_COPY.blog.description} descriptionItalic={PAGE_COPY.blog.descriptionItalic} meta={`${posts.length} 篇`}><ArchiveLink slot="description-action" /></PageHeader>
   <div class="blog-layout">
-    <section><PostList posts={posts} showReadingTime={true}/></section>
+    <section><PostList posts={posts} showReadingTime={true} /></section>
     <BlogSidebar />
   </div>
 </SiteLayout>

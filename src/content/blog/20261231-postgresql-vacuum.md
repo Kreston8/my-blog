@@ -1,7 +1,7 @@
 ---
 title: PostgreSQL 删了 1000 万行，表反而变大了：VACUUM 到底在做什么？
 description: 在 PostgreSQL 里，DELETE 只是给行打了个「死亡标记」。从 MVCC 的死元组、autovacuum 的触发阈值，到长事务和复制槽如何卡住回收，把表膨胀这件事一次讲清。
-pubDate: 2026-12-31
+pubDate: 2027-01-05T08:00:00+08:00
 collection: DBA 手记
 collectionDescription: 从五个线上现场出发，把执行计划、锁、复制、备份恢复与表膨胀一次讲清楚。
 tags: [PostgreSQL, VACUUM, MVCC, 表膨胀]

@@ -91,6 +91,12 @@ heroImage: ./cover.png
 
 `title`、`description` 和 `pubDate` 必填，其余字段可选。无 `heroImage` 时不会出现破损图片或空的社交图片元信息。
 
+### 文章排期（每日定时发布）
+
+- 构建时只展示 `pubDate` 不晚于当前时间的文章：未来日期的文章不会生成详情页，也不会出现在列表、标签、专题、搜索和侧栏（逻辑在 `src/utils/blog.ts`）。
+- `.github/workflows/deploy-cloudflare.yml` 每天 UTC 00:00（北京时间 08:00）自动重新构建并部署，到点的文章自动上线；也可以在 Actions 页面手动点 `workflow_dispatch`。
+- 本地验证排期：`BUILD_NOW=2027-01-03T08:00:00+08:00 npm run build`（Windows PowerShell：`$env:BUILD_NOW='2027-01-03T08:00:00+08:00'; npm run build`）。
+
 ### 周刊
 
 周刊放在 `src/content/weekly/`，每期一个 md。和「文章」并列，是站点的第二条内容线：
