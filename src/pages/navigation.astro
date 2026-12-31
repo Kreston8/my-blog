@@ -10,9 +10,6 @@ import { withBase } from "../utils/withBase";
 // 旧的 /toolbox 与 /links 合并成这一页：上面搜索，下面工具 + 链接两组卡片。
 const toolTotal = TOOL_GROUPS.reduce((n, group) => n + group.items.length, 0);
 const linkTotal = NAV_GROUPS.reduce((n, group) => n + group.items.length, 0) + SITE_PICKS.length;
-const starred = [...TOOL_GROUPS.flatMap((g) => g.items), ...NAV_GROUPS.flatMap((g) => g.items), ...SITE_PICKS].filter(
-  (item) => item.star,
-).length;
 
 // 左侧目录：工具与链接放一起，锚点加前缀避免 id 撞车。
 const indexParts = [
@@ -107,7 +104,6 @@ const ENGINES = [
           </div>
         ))}
       </nav>
-      <p class="index-note"><span class="note-star">★</span> 是日常真正常用的，共 {starred} 个。鼠标停在方块上看说明。</p>
     </aside>
 
     <div class="nav-groups">
@@ -460,11 +456,6 @@ const ENGINES = [
   .index-link.is-active { color: var(--a1); font-weight: 600; }
   .index-link.is-active .index-no { color: var(--a1); opacity: 1; }
   .index-link.is-active .index-count { background: var(--a1); color: var(--bg); }
-  .index-note {
-    margin: .75rem 0 0; padding-top: .65rem; border-top: 1px dashed var(--line);
-    color: var(--muted); font-size: .7rem; line-height: 1.65;
-  }
-  .index-note .note-star { color: var(--a1); }
 
   .nav-groups { display: grid; gap: 2.5rem; min-width: 0; }
   .nav-part > h2 { margin: 0; font-family: var(--font-family-serif); font-size: 1.25rem; font-weight: 600; }
@@ -514,7 +505,6 @@ const ENGINES = [
     .index-no { display: none; }
     .index-name { flex: none; overflow: visible; }
     .index-link.is-active { border-color: var(--a1); }
-    .index-note { margin-top: .5rem; padding-top: .45rem; border-top: 0; }
     .nav-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   }
   @media (max-width: 760px) {
