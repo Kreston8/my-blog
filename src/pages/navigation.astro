@@ -5,6 +5,7 @@ import { PAGE_COPY, SITE_TITLE } from "../consts";
 import { NAV_GROUPS, SITE_PICKS } from "../data/links";
 import { TOOL_GROUPS } from "../data/tools";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { withBase } from "../utils/withBase";
 
 // 旧的 /toolbox 与 /links 合并成这一页：上面搜索，下面工具 + 链接两组卡片。
 const toolTotal = TOOL_GROUPS.reduce((n, group) => n + group.items.length, 0);
@@ -30,13 +31,13 @@ const indexParts = [
 
 // 搜索引擎：{q} 由脚本替换成编码后的关键词；默认百度，选择记住在 localStorage。
 const ENGINES = [
-  { id: "baidu", label: "百度", url: "https://www.baidu.com/s?wd={q}" },
-  { id: "google", label: "Google", url: "https://www.google.com/search?q={q}" },
-  { id: "bing", label: "必应", url: "https://www.bing.com/search?q={q}" },
-  { id: "sogou", label: "搜狗", url: "https://www.sogou.com/web?query={q}" },
-  { id: "duckduckgo", label: "DuckDuckGo", url: "https://duckduckgo.com/?q={q}" },
-  { id: "so360", label: "360 搜索", url: "https://www.so.com/s?q={q}" },
-  { id: "github", label: "GitHub", url: "https://github.com/search?q={q}" },
+  { id: "baidu", label: "百度", url: "https://www.baidu.com/s?wd={q}", icon: "/search-engines/baidu.png" },
+  { id: "google", label: "Google", url: "https://www.google.com/search?q={q}", icon: "/search-engines/google.png" },
+  { id: "bing", label: "必应", url: "https://www.bing.com/search?q={q}", icon: "/search-engines/bing.png" },
+  { id: "sogou", label: "搜狗", url: "https://www.sogou.com/web?query={q}", icon: "/search-engines/sogou.png" },
+  { id: "duckduckgo", label: "DuckDuckGo", url: "https://duckduckgo.com/?q={q}", icon: "/search-engines/duckduckgo.svg" },
+  { id: "so360", label: "360 搜索", url: "https://www.so.com/s?q={q}", icon: "/search-engines/so360.png" },
+  { id: "github", label: "GitHub", url: "https://github.com/search?q={q}", icon: "/search-engines/github.png" },
 ];
 ---
 
@@ -49,14 +50,34 @@ const ENGINES = [
 
   <section class="nav-search" aria-label="搜索">
     <form id="nav-search-form" class="search-form" role="search" autocomplete="off" data-engines={JSON.stringify(ENGINES)}>
-      <span class="engine-select">
-        <label class="sr-only" for="nav-engine">搜索引擎</label>
-        <select id="nav-engine" class="engine-native" name="engine">
-          {ENGINES.map((engine) => (
-            <option value={engine.id}>{engine.label}</option>
+      <span class="engine-select" data-engine-picker>
+        <button
+          type="button"
+          id="nav-engine-toggle"
+          class="engine-trigger"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-controls="nav-engine-menu"
+          aria-label="切换搜索引擎"
+        >
+          <img class="engine-icon" data-engine-icon src={withBase(ENGINES[0].icon)} alt="" width="16" height="16" />
+          <span class="engine-label" data-engine-label>{ENGINES[0].label}</span>
+          <svg class="engine-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.6 4.6 3.4 3.4 3.4-3.4" /></svg>
+        </button>
+        <ul id="nav-engine-menu" class="engine-menu" role="listbox" aria-label="搜索引擎" hidden>
+          {ENGINES.map((engine, index) => (
+            <li
+              class:list={["engine-option", { "is-selected": index === 0 }]}
+              role="option"
+              aria-selected={index === 0 ? "true" : "false"}
+              data-engine-id={engine.id}
+              tabindex="-1"
+            >
+              <img class="engine-icon" src={withBase(engine.icon)} alt="" width="16" height="16" loading="lazy" />
+              <span>{engine.label}</span>
+            </li>
           ))}
-        </select>
-        <svg class="engine-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.6 4.6 3.4 3.4 3.4-3.4" /></svg>
+        </ul>
       </span>
       <label class="sr-only" for="nav-search-input">搜索关键词</label>
       <input id="nav-search-input" class="search-input" type="search" name="q" placeholder="搜索…" enterkeyhint="search" />
@@ -120,23 +141,92 @@ const ENGINES = [
 </SiteLayout>
 
 <script>
-  // ---------- 搜索框：左侧下拉选引擎，回车或点「搜索」直接搜 ----------
+  // ---------- 搜索框：左侧图标下拉选引擎，回车或点「搜索」直接搜 ----------
   const searchForm = document.getElementById("nav-search-form");
-  const searchInput = document.getElementById("nav-search-input");
-  const engineSelect = document.getElementById("nav-engine");
+  const searchInput = document.getElementById("nav-search-input") as HTMLInputElement | null;
   const engines = JSON.parse(searchForm?.dataset.engines ?? "[]");
   const ENGINE_KEY = "nav-search-engine";
+  const enginePicker = document.querySelector<HTMLElement>("[data-engine-picker]");
+  const engineTrigger = document.getElementById("nav-engine-toggle");
+  const engineLabel = enginePicker?.querySelector<HTMLElement>("[data-engine-label]");
+  const engineIcon = enginePicker?.querySelector<HTMLImageElement>("[data-engine-icon]");
+  const engineMenu = document.getElementById("nav-engine-menu");
+  const engineOptions = Array.from(enginePicker?.querySelectorAll<HTMLElement>(".engine-option") ?? []);
+  let engineId = engines[0]?.id ?? "baidu";
+
+  const applyEngine = (id: string, persist: boolean) => {
+    const engine = engines.find((item: { id: string }) => item.id === id);
+    if (!engine) return;
+    engineId = id;
+    if (engineLabel) engineLabel.textContent = engine.label;
+    if (engineIcon) engineIcon.src = engine.icon;
+    engineOptions.forEach((option) => {
+      const on = option.dataset.engineId === id;
+      option.classList.toggle("is-selected", on);
+      option.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (persist) {
+      try {
+        localStorage.setItem(ENGINE_KEY, id);
+      } catch {}
+    }
+  };
+
+  const closeEngineMenu = (refocus = false) => {
+    if (!engineMenu) return;
+    engineMenu.hidden = true;
+    engineTrigger?.setAttribute("aria-expanded", "false");
+    if (refocus) engineTrigger?.focus();
+  };
+  const openEngineMenu = (focusSelected = false) => {
+    if (!engineMenu) return;
+    engineMenu.hidden = false;
+    engineTrigger?.setAttribute("aria-expanded", "true");
+    if (focusSelected) {
+      const selected = engineOptions.find((option) => option.dataset.engineId === engineId) ?? engineOptions[0];
+      selected?.focus();
+    }
+  };
 
   try {
     const saved = localStorage.getItem(ENGINE_KEY);
-    if (saved && engineSelect && engines.some((engine) => engine.id === saved)) engineSelect.value = saved;
+    if (saved && engines.some((engine: { id: string }) => engine.id === saved)) applyEngine(saved, false);
   } catch {}
 
-  engineSelect?.addEventListener("change", () => {
-    try {
-      localStorage.setItem(ENGINE_KEY, engineSelect.value);
-    } catch {}
-    searchInput?.focus();
+  engineTrigger?.addEventListener("click", () => {
+    if (engineMenu?.hidden) openEngineMenu();
+    else closeEngineMenu();
+  });
+
+  engineOptions.forEach((option) => {
+    option.addEventListener("click", () => {
+      applyEngine(option.dataset.engineId ?? "", true);
+      closeEngineMenu();
+      engineTrigger?.focus();
+      searchInput?.focus();
+    });
+  });
+
+  enginePicker?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeEngineMenu(true);
+      return;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (engineMenu?.hidden) {
+        openEngineMenu(true);
+        return;
+      }
+      const index = engineOptions.indexOf(document.activeElement as HTMLElement);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      const next = engineOptions[(index + step + engineOptions.length) % engineOptions.length];
+      next?.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Node) || !enginePicker?.contains(event.target)) closeEngineMenu();
   });
 
   searchForm?.addEventListener("submit", (event) => {
@@ -146,7 +236,7 @@ const ENGINES = [
       searchInput?.focus();
       return;
     }
-    const chosen = engines.find((engine) => engine.id === engineSelect?.value) ?? engines[0];
+    const chosen = engines.find((engine: { id: string }) => engine.id === engineId) ?? engines[0];
     const url = String(chosen?.url ?? "").replace("{q}", encodeURIComponent(keyword));
     if (url) window.open(url, "_blank", "noopener,noreferrer");
   });
@@ -230,19 +320,41 @@ const ENGINES = [
     content: ""; position: absolute; right: 0; top: 50%; width: 1px; height: 1.2rem;
     transform: translateY(-50%); background: var(--line);
   }
-  .engine-native {
-    height: 2.25rem; padding: 0 1.65rem 0 .95rem;
+  .engine-trigger {
+    display: inline-flex; align-items: center; gap: .3rem;
+    height: 2.25rem; padding: 0 .35rem 0 .55rem;
     border: 0; border-radius: 999px; background: transparent;
     color: var(--ink); font-family: var(--font-family-text); font-size: .8125rem; font-weight: 500;
-    appearance: none; -webkit-appearance: none; cursor: pointer;
+    cursor: pointer; white-space: nowrap;
+    transition: color .15s ease, background .15s ease;
   }
-  .engine-native:focus { outline: none; }
-  .engine-native:hover { color: var(--a1); }
+  .engine-trigger:hover, .engine-trigger[aria-expanded="true"] { color: var(--a1); }
+  .engine-trigger:focus { outline: none; }
+  .engine-icon { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 3px; object-fit: contain; }
+  .engine-label { max-width: 5.5rem; overflow: hidden; text-overflow: ellipsis; }
   .engine-caret {
-    position: absolute; right: .62rem; top: 50%; width: 12px; height: 12px;
-    transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 1.6;
+    flex: 0 0 auto; width: 11px; height: 11px;
+    fill: none; stroke: var(--muted); stroke-width: 1.6;
     stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+    transition: transform .15s ease;
   }
+  .engine-trigger[aria-expanded="true"] .engine-caret { transform: rotate(180deg); }
+  .engine-menu {
+    position: absolute; top: calc(100% + .45rem); left: 0; z-index: 80;
+    min-width: 10.5rem; max-height: 22rem; overflow-y: auto;
+    margin: 0; padding: .3rem; list-style: none;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); box-shadow: 0 12px 32px rgba(26, 28, 30, .14);
+  }
+  .engine-menu[hidden] { display: none; }
+  .engine-option {
+    display: flex; align-items: center; gap: .45rem;
+    padding: .42rem .5rem; border-radius: 5px;
+    color: var(--ink2); font-family: var(--font-family-text); font-size: .8125rem;
+    white-space: nowrap; cursor: pointer;
+  }
+  .engine-option:hover, .engine-option:focus { background: var(--bg2); color: var(--ink); outline: none; }
+  .engine-option.is-selected { color: var(--a1); font-weight: 600; }
 
   .search-input {
     flex: 1; min-width: 0; height: 2.25rem; padding: 0 .55rem;
@@ -324,7 +436,7 @@ const ENGINES = [
   }
   @media (max-width: 560px) {
     .nav-search { padding: .25rem 0 .75rem; }
-    .engine-native { padding: 0 1.4rem 0 .72rem; font-size: .75rem; }
+    .engine-trigger { padding: 0 .3rem 0 .45rem; font-size: .75rem; }
     .search-input { padding: 0 .35rem; font-size: .875rem; }
     .search-submit { padding: 0 .85rem; }
   }
