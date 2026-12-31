@@ -1,7 +1,7 @@
 ---
 title: 备份成功不等于能恢复：一次 xtrabackup + binlog 的 PITR 演练，我踩了 5 个坑
 description: 备份脚本天天显示成功，真到要恢复的时候呢？一次完整的 xtrabackup + binlog 时间点恢复演练，步骤、命令、校验和五个真踩过的坑，照着就能练。
-pubDate: 2027-01-04T08:00:00+08:00
+pubDate: 2027-01-04T08:30:00+08:00
 collection: DBA 手记
 collectionDescription: 从五个线上现场出发，把执行计划、锁、复制、备份恢复与表膨胀一次讲清楚。
 tags: [MySQL, 备份恢复, XtraBackup, PITR]

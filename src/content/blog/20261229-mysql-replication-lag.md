@@ -1,7 +1,7 @@
 ---
 title: 主从延迟显示 0，业务却读到了旧数据：MySQL 复制的 5 个假象
 description: 监控说延迟是 0，客服说刚提交的工单没显示。从 Seconds_Behind_Source 的计算方式，到并行复制、提交顺序和读写分离，拆穿复制延迟最常见的五个假象。
-pubDate: 2027-01-03T08:00:00+08:00
+pubDate: 2027-01-03T08:30:00+08:00
 collection: DBA 手记
 collectionDescription: 从五个线上现场出发，把执行计划、锁、复制、备份恢复与表膨胀一次讲清楚。
 tags: [MySQL, 主从复制, 排障]

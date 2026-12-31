@@ -13,10 +13,10 @@ name: Deploy to Cloudflare
 on:
   push:
     branches: [main]
-  # 每天 UTC 00:00（北京时间 08:00）自动重新构建并部署：
+  # 每天 UTC 00:30（北京时间 08:30）自动重新构建并部署：
   # 把 pubDate 已到点的排期文章放出来（未来日期的文章在构建时被过滤）。
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "30 0 * * *"
   workflow_dispatch:
 
 permissions:

@@ -1,7 +1,7 @@
 ---
 title: EXPLAIN 明明走了索引，SQL 为什么还是慢？一次 2 秒接口的完整排查
 description: 「有索引」不等于「索引有用」。从慢日志到 EXPLAIN ANALYZE，再到回表、排序和统计信息，把「走了索引却还是慢」拆成一套可以照着做的检查顺序。
-pubDate: 2027-01-01T08:00:00+08:00
+pubDate: 2027-01-01T08:30:00+08:00
 collection: DBA 手记
 collectionDescription: 从五个线上现场出发，把执行计划、锁、复制、备份恢复与表膨胀一次讲清楚。
 tags: [MySQL, 索引, 慢查询, EXPLAIN]
