@@ -101,7 +101,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
   },
   {
     id: "audit",
-    title: "SQL 审核与自动化平台",
+    title: "SQL 审核与变更",
     intro: "把「不许带 WHERE 的 UPDATE」变成流程，而不是靠人记。",
     items: [
       { name: "Archery", url: "https://github.com/hhyo/Archery", desc: "SQL 上线工单 + 审核 + 慢查询，国内团队用得最多。", star: true, tags: ["平台"] },
@@ -124,21 +124,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
       { name: "人大金仓 KingbaseES", url: "https://www.kingbase.com.cn/", desc: "PG 系国产库，语法改造量比 Oracle→MySQL 小。", tags: ["国产"] },
       { name: "南大通用 GBase", url: "http://www.gbase.cn/", desc: "国产分析型与交易型两条产品线，信创项目常见。", tags: ["国产"] },
       { name: "openGauss", url: "https://opengauss.org/", desc: "华为开源的 PG 分支，很多国产库的技术底座。", tags: ["国产"] },
-    ],
-  },
-  {
-    id: "learn",
-    title: "学习与查证",
-    intro: "结论要有出处：官方文档 > 博客，执行计划 > 感觉。",
-    items: [
-      { name: "MySQL 8.0 Reference Manual", url: "https://dev.mysql.com/doc/refman/8.0/en/", desc: "第一手资料，参数含义与行为写得很清楚。", star: true, tags: ["文档"] },
-      { name: "PostgreSQL Docs", url: "https://www.postgresql.org/docs/", desc: "PG 文档质量极高，MVCC 和 WAL 章节建议通读。", tags: ["文档"] },
-      { name: "Oracle Database Docs", url: "https://docs.oracle.com/en/database/", desc: "RMAN/DataGuard/AWR 官方手册，面试问到细节全靠它。", tags: ["文档"] },
-      { name: "Use The Index, Luke", url: "https://use-the-index-luke.com/", desc: "索引与执行计划讲得最透的免费书，中文也有。", star: true, tags: ["索引"] },
-      { name: "Percona Blog", url: "https://www.percona.com/blog/", desc: "MySQL 内核与运维实践，版本升级踩坑常在这里首发。", tags: ["博客"] },
-      { name: "DB-Engines Ranking", url: "https://db-engines.com/en/ranking", desc: "看数据库流行度趋势，写方案做选型对比时有据可依。", tags: ["选型"] },
-      { name: "High Performance MySQL (4th)", url: "https://www.oreilly.com/library/view/high-performance-mysql/9781492080503/", desc: "MySQL 性能优化的经典，第 4 版对 8.0。", tags: ["书"] },
-      { name: "MySQL Internals Manual", url: "https://dev.mysql.com/doc/dev/mysql-server/latest/", desc: "想讲清 InnoDB 结构时翻这里，比二手中文资料靠谱。", tags: ["进阶"] },
     ],
   },
 ];

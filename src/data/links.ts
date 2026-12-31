@@ -29,6 +29,7 @@ export const NAV_GROUPS: LinkGroup[] = [
       { name: "OceanBase 文档", url: "https://www.oceanbase.com/docs", desc: "租户模型、OBServer、OBProxy 分层要分清。" },
       { name: "openGauss 文档", url: "https://docs.opengauss.org/", desc: "国产 PG 分支，很多产品的能力边界看它。" },
       { name: "Arch Wiki（系统排障）", url: "https://wiki.archlinux.org/", desc: "Linux 层面的坑基本都能在这里找到解释。" },
+      { name: "MySQL Internals Manual", url: "https://dev.mysql.com/doc/dev/mysql-server/latest/", desc: "想讲清 InnoDB 结构时翻这里，比二手中文资料靠谱。" },
     ],
   },
   {
@@ -73,4 +74,5 @@ export const SITE_PICKS: LinkItem[] = [
   { name: "Awesome Database Learning", url: "https://github.com/pingcap/awesome-database-learning", desc: "数据库学习路线与课程，补理论基础用。" },
   { name: "《数据库系统概念》配套站点", url: "https://db-book.com/", desc: "教材级基础，面试问「为什么用 B+ 树」时能讲透。" },
   { name: "SQL Style Guide", url: "https://www.sqlstyle.guide/", desc: "SQL 书写规范，写文档和评审时直接引用。" },
+  { name: "High Performance MySQL (4th)", url: "https://www.oreilly.com/library/view/high-performance-mysql/9781492080503/", desc: "MySQL 性能优化的经典，第 4 版对 8.0。", star: true },
 ];
