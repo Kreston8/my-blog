@@ -97,6 +97,10 @@ th,td { padding:.5rem .7rem; border-bottom:1px solid var(--line2); text-align:le
   cursor:pointer; font-size:inherit;
 }
 .content-prose [data-copy-value]:hover { color:var(--a1); }
+.content-prose .contact-icon {
+  display:inline-block; width:1.05em; height:1.05em; margin-right:.35rem;
+  color:var(--ink); vertical-align:-.16em;
+}
 .content-prose .astro-code { background:var(--bg2)!important; color:var(--shiki-light); border:1px solid var(--line); border-left:2px solid var(--a1); border-radius:4px; }
 .content-prose .astro-code span { background:transparent!important; color:var(--shiki-light); }
 html.dark .content-prose .astro-code,html.dark .content-prose .astro-code span { color:var(--shiki-dark); }
