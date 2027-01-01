@@ -90,6 +90,8 @@ th,td { padding:.5rem .7rem; border-bottom:1px solid var(--line2); text-align:le
 .content-prose table { display:block; margin:1.25rem 0; overflow-x:auto; }
 .content-prose :where(img,video,iframe,svg,canvas) { max-width:100%; }
 .content-prose a { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
+.content-prose :is(h1,h2,h3,h4,h5,h6) a { color:inherit; text-decoration:none; }
+.content-prose :is(h1,h2,h3,h4,h5,h6) a:hover { color:var(--a1); }
 :where(.content-prose .astro-code,.content-prose .expressive-code) { max-width:100%; overflow-x:auto; }
 .content-prose [data-copy-value] {
   padding:0; border:0; background:transparent; color:var(--ink2);
