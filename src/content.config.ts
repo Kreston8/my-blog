@@ -32,6 +32,8 @@ const weekly = defineCollection({
     pubDate: z.coerce.date(),
     description: z.string().optional(),
     cover: z.string().optional(),
+    // 期首引言：渲染在封面下方、「本期条目」之前，空行分段，支持 **加粗**。
+    intro: z.string().optional(),
     tags: z.array(z.string()).optional(),
     items: z
       .array(
