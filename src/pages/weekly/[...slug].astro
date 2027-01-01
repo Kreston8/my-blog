@@ -18,12 +18,6 @@ export async function getStaticPaths() {
 
 const { issue } = Astro.props;
 const { Content } = await render(issue);
-const items = [...issue.data.items].sort((a, b) => {
-  const at = a.date ? a.date.valueOf() : 0;
-  const bt = b.date ? b.date.valueOf() : 0;
-  return bt - at;
-});
-
 const allIssues = (await getCollection("weekly")).sort((a, b) => a.data.issue - b.data.issue);
 const currentIndex = allIssues.findIndex((item) => item.id === issue.id);
 const prevIssue = currentIndex > 0 ? allIssues[currentIndex - 1] : null;
@@ -74,25 +68,6 @@ const inlineHtml = (text: string) =>
           <p set:html={inlineHtml(paragraph)} />
         ))}
       </div>
-    )}
-
-    {items.length > 0 && (
-      <section class="weekly-items" aria-label="本期条目">
-        <h2>本期条目</h2>
-        <ol>
-          {items.map((item) => (
-            <li>
-              <a href={item.url.startsWith("http") ? item.url : withBase(item.url)} target={item.url.startsWith("http") ? "_blank" : undefined} rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}>
-                <span class="weekly-item-head">
-                  {item.tag && <span class="weekly-item-tag">{item.tag}</span>}
-                  <span class="weekly-item-title">{item.title}</span>
-                </span>
-                {item.note && <span class="weekly-item-note">{item.note}</span>}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
     )}
 
     <div class="prose content-prose weekly-body"><Content /></div>
@@ -148,31 +123,6 @@ const inlineHtml = (text: string) =>
   .weekly-tags a { color: var(--muted); font-family: var(--font-family-mono); font-size: .7rem; }
   .weekly-tags a:hover { color: var(--a1); }
 
-  /* 本期条目：一行一条，编号在左，说明在右 —— 参考周刊站目录 */
-  .weekly-items { margin: 0 0 2rem; padding-top: .85rem; border-top: 1px solid var(--line); }
-  .weekly-items h2 {
-    margin: 0 0 .35rem; color: var(--muted);
-    font-family: var(--font-family-mono); font-size: .7rem; font-weight: 500;
-    letter-spacing: .1em; text-transform: uppercase;
-  }
-  .weekly-items ol { margin: 0; padding: 0; list-style: none; counter-reset: weekly-item; }
-  .weekly-items li { counter-increment: weekly-item; border-bottom: 1px solid var(--line2); }
-  .weekly-items li:last-child { border-bottom: 0; }
-  .weekly-items li a {
-    display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: .85rem;
-    padding: .7rem 0; text-decoration: none;
-  }
-  .weekly-items li a::before {
-    content: counter(weekly-item, decimal-leading-zero);
-    grid-row: 1 / span 2;
-    color: var(--muted); font-family: var(--font-family-mono); font-size: .6875rem; line-height: 1.8;
-  }
-  .weekly-item-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; min-width: 0; }
-  .weekly-item-tag { flex: 0 0 auto; color: var(--a1); font-family: var(--font-family-mono); font-size: .625rem; border: 1px solid var(--line); border-radius: 3px; padding: 0 .3rem; }
-  .weekly-item-title { color: var(--ink); font-size: .875rem; font-weight: 500; line-height: 1.6; }
-  .weekly-items li a:hover .weekly-item-title { color: var(--a1); }
-  .weekly-item-note { display: block; margin-top: .1rem; color: var(--ink2); font-size: .8125rem; line-height: 1.65; }
-
   .weekly-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2.5rem; }
   .weekly-pager-link { display: flex; flex-direction: column; gap: .35rem; padding: 1rem 1.1rem; border: 1px solid var(--line); background: var(--card); text-decoration: none; transition: border-color .15s ease; }
   .weekly-pager-link:hover { border-color: var(--a1); }
@@ -185,7 +135,6 @@ const inlineHtml = (text: string) =>
     .weekly-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   }
   @media (max-width: 560px) {
-    .weekly-items li a { gap: .6rem; }
     .weekly-nav-crumb { flex-wrap: wrap; }
     .weekly-pager { grid-template-columns: 1fr; }
     .weekly-pager-link.next { grid-column: auto; text-align: left; }
